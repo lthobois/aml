@@ -328,7 +328,7 @@ Ceci doit donner le pipeline suivant :
 
 ```powershell
 # Adresse du service
-$adresse = Read-Host "Adresse HTTPS du service"
+$adresse = Read-Host "Adresse HTTP du service"
 $url = [uri] $adresse
 $apiKey = (Get-Credential -UserName "AzureML" -Message "Clé primaire dans le champ du mot de passe").GetNetworkCredential().Password
 # Préparer le corps de la requête
