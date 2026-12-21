@@ -14,13 +14,23 @@ Remplacez `<id>` par votre numéro de participant à deux chiffres, par exemple 
 
 En cas de blocage, indiquez la référence en gras. Le préfixe `A5` identifie cet atelier. Les trois nombres qui suivent désignent le thème, l’action et la tâche.
 
+**Se repérer dans l’espace Notebooks**
+
+La rubrique « Se repérer dans les interfaces Azure » de l’[atelier 1](Atelier01_Interface.md) détaille le vocabulaire et les manipulations de base du studio. Ouvrez `https://ml.azure.com` avec le compte du laboratoire, choisissez `azuml<id>ws`, puis cliquez sur **Notebooks** dans le menu de gauche. S’il n’affiche que des icônes, cliquez sur **☰** en haut à gauche.
+
+- **Volet Fichiers**, à gauche : arborescence de vos dossiers et fichiers. L’onglet **Fichiers** contient vos fichiers, l’onglet **Échantillons** les exemples fournis par Microsoft. Le bouton **+** en haut du volet crée un fichier ou un dossier. Le bouton **...** à droite d’un nom propose les actions sur cet élément. L’icône **Actualiser** recharge l’arborescence.
+- **Éditeur**, à droite : un clic sur un fichier l’ouvre dans un onglet. Le sélecteur de calcul, en haut de l’éditeur, indique la machine qui exécute le code. Il doit afficher `azuml<id>vm1` à l’état **En cours d’exécution**.
+- **Terminal** : le bouton **Enregistrer et exécuter le script dans le terminal** lance le fichier Python ouvert. L’icône **Ouvrir le terminal**, dans la barre d’outils, ouvre un terminal Linux sur l’instance. Vérifiez le dossier courant avec `pwd`, puis placez-vous dans votre dossier de travail avec `cd`.
+- **Notebook** (carnet Jupyter) : document composé de cellules de code et de texte. Le noyau, choisi en haut à droite, désigne l’environnement Python qui exécute les cellules. Exécutez une cellule avec le bouton ▷ à sa gauche ou avec **Maj + Entrée**.
+- Les scripts soumis sur un calcul distant créent des **travaux**, visibles dans **Travaux** avec leurs journaux sous **Sorties + journaux**.
+
 ## 1. Exécuter un premier script Python
 
 ### 1.1. Créer get-started/src/hello.py dans le studio
 
-- **A5-1.1.1** Connectez-vous à votre environnement Azure ML puis naviguez jusque l'espace **Notebooks**.
+- **A5-1.1.1** Connectez-vous à votre environnement Azure ML puis naviguez jusque l'espace **Notebooks**, dans le menu de gauche.
 
-- **A5-1.1.2** Dans la barre d'outils **Fichiers**, sélectionnez **+**, puis **Créer un dossier**.
+- **A5-1.1.2** Dans la barre d'outils **Fichiers**, en haut du volet de gauche, sélectionnez **+**, puis **Créer un dossier**. Le dossier se crée dans votre dossier utilisateur, qui porte votre nom de compte.
 
 - **A5-1.1.3** Nommez le dossier **get-started**.
 
@@ -41,7 +51,7 @@ print("Hello world!")
 
 ### 1.2. Vérifier le message dans le terminal de vm1
 
-- **A5-1.2.1** Vérifiez que l'instance de calcul sélectionné est bien **azuml\<id\>vm1**.
+- **A5-1.2.1** Vérifiez que l'instance de calcul sélectionnée est bien **azuml\<id\>vm1**, dans le sélecteur de calcul situé en haut de l’éditeur de **hello.py**.
 
 Vous pouvez exécuter votre code localement, ce qui signifie dans le cas présent sur l'instance de calcul. L'exécution locale du code présente l'avantage de pouvoir déboguer le code en mode interactif.
 
@@ -49,7 +59,7 @@ Vous pouvez exécuter votre code localement, ce qui signifie dans le cas présen
 
 - **A5-1.2.3** Sélectionnez le bouton **Enregistrer et exécuter le script dans le terminal** pour exécuter le script.
 
-- **A5-1.2.4** Vous voyez la sortie du script dans la fenêtre du terminal au moment où elle s'ouvre. Fermez l'onglet, puis sélectionnez Terminer pour fermer la session.
+- **A5-1.2.4** Vous voyez la sortie du script dans la fenêtre du terminal au moment où elle s'ouvre. Le terminal s’ouvre dans un onglet sous l’éditeur ou à côté de celui-ci. Fermez l'onglet, puis sélectionnez Terminer pour fermer la session.
 
 ### 1.3. Configurer run-hello.py pour cibler vm1
 
@@ -80,9 +90,9 @@ Voici une description du fonctionnement du script de contrôle :
 
 ### 1.4. Soumettre hello.py et contrôler le journal distant
 
-- **A5-1.4.1** Ouvrez **run-hello.py**, puis choisissez **Enregistrer et exécuter le script dans le terminal**. Ce script soumet `src/hello.py` sur `azuml<id>vm1`. Depuis le terminal, placez-vous dans **get-started** puis lancez `python run-hello.py`.
+- **A5-1.4.1** Remplacez `<id>` par votre numéro dans **run-hello.py** et enregistrez. Ouvrez **run-hello.py**, puis choisissez **Enregistrer et exécuter le script dans le terminal**. Ce script soumet `src/hello.py` sur `azuml<id>vm1`. Depuis le terminal, placez-vous dans **get-started** puis lancez `python run-hello.py`. Si `pwd` n’affiche pas un chemin terminé par `get-started`, utilisez `cd` avec le chemin de ce dossier.
 
-- **A5-1.4.2** Ouvrez le lien du travail dans le studio et connectez-vous avec le compte du laboratoire si nécessaire.
+- **A5-1.4.2** Ouvrez le lien du travail dans le studio et connectez-vous avec le compte du laboratoire si nécessaire. Le lien s’affiche à la dernière ligne du terminal. Si un clic ne l’ouvre pas, copiez-le dans un nouvel onglet du navigateur. Sinon, ouvrez **Travaux** dans le menu de gauche, puis l’expérience **day1-experiment-hello**.
 
 Dans la page qui s'ouvre, vous voyez l'état d'exécution.
 
@@ -96,7 +106,7 @@ Dans la page qui s'ouvre, vous voyez l'état d'exécution.
 
 - **A5-2.1.1** Définissez tout d'abord l'architecture du réseau neuronal dans un fichier **model.py**.
 
-- **A5-2.1.2** Créez un fichier **model.py** dans le sous-dossier **src**. Copiez ce code dans le fichier :
+- **A5-2.1.2** Créez un fichier **model.py** dans le sous-dossier **src**, avec le bouton **...** à droite de **src**. Copiez ce code dans le fichier :
 
 ```python
 import torch.nn as nn
@@ -208,7 +218,7 @@ Le canal officiel fournit cette paire pour une exécution sur processeur. [Versi
 
 La différence entre le script de contrôle ci-dessous et celui utilisé pour soumettre « Hello World » consiste en l'ajout de quelques lignes pour définir l'environnement.
 
-- **A5-2.5.1** Créez un fichier Python dans le dossier **get-started** appelé **run-pytorch.py** :
+- **A5-2.5.1** Créez un fichier Python dans le dossier **get-started** appelé **run-pytorch.py**. Après le collage, remplacez `<id>` par votre numéro dans le nom du cluster :
 
 ```python
 # run-pytorch.py
@@ -240,11 +250,11 @@ if __name__ == "__main__":
 
 - **A5-2.6.1** Ouvrez **run-pytorch.py**, puis choisissez **Enregistrer et exécuter le script dans le terminal**. Depuis un terminal ouvert dans **get-started**, utilisez `python run-pytorch.py`.
 
-- **A5-2.6.2** Vous verrez un lien dans la fenêtre du terminal qui s'ouvre. Sélectionnez le lien pour afficher l'exécution.
+- **A5-2.6.2** Vous verrez un lien dans la fenêtre du terminal qui s'ouvre. Sélectionnez le lien pour afficher l'exécution. Sinon, ouvrez **Travaux** dans le menu de gauche, puis l’expérience **python-experiment-train**.
 
 Suivez l’état du travail dans le studio. La première exécution inclut la construction d’une image Docker à partir de l’environnement PyTorch.
 
-- **A5-2.6.3** Dans **Sorties + journaux**, ouvrez le journal de construction de l’image, par exemple **azureml-logs → 20_image_build_log.txt** s’il est disponible. Si l’image est réutilisée, passez au journal de l’entraînement.
+- **A5-2.6.3** Dans **Sorties + journaux**, onglet de la page du travail qui présente les journaux sous forme d’arborescence de dossiers, ouvrez le journal de construction de l’image, par exemple **azureml-logs → 20_image_build_log.txt** s’il est disponible. Si l’image est réutilisée, passez au journal de l’entraînement.
 
 - **A5-2.6.4** Lorsque l'état de l'exécution est **Terminé**, sélectionnez **Sorties + journaux**.
 
@@ -270,7 +280,7 @@ Suivez l’état du travail dans le studio. La première exécution inclut la co
 
 - **A5-3.1.8** Sélectionnez le fichier **quickstart-azureml-in-10mins.ipynb** dans votre dossier **compute-instance-quickstarts/quickstart-azureml-in-10mins**.
 
-- **A5-3.1.9** Sélectionnez **Python 3.10 - AzureML** sur **vm1**. Utilisez **S’authentifier** si le Studio le demande. Exécutez la cellule **Import Data**. Si `azureml.opendatasets` est introuvable, préparez les dépendances dans un environnement isolé depuis le terminal de **vm1**.
+- **A5-3.1.9** Sélectionnez le calcul `azuml<id>vm1` en haut du carnet, puis le noyau **Python 3.10 - AzureML** dans le sélecteur de noyau en haut à droite. Utilisez **S’authentifier** si le Studio le demande. Exécutez la cellule **Import Data**. Si `azureml.opendatasets` est introuvable, préparez les dépendances dans un environnement isolé depuis le terminal de **vm1**.
 
   ```bash
   python -m venv --system-site-packages "$HOME/azl-mnist-venv"
@@ -304,4 +314,4 @@ Le terminal et le journal distant doivent contenir `Hello world!`. Le journal de
 
 **Fin de séance**
 
-Arrêtez les calculs individuels inutilisés. Conservez les ressources nécessaires aux ateliers suivants. La suppression des ressources est facultative et irréversible. Limitez-la à vos propres ressources de laboratoire après le dernier exercice.
+Arrêtez les calculs individuels inutilisés : dans **Calcul → Instances de calcul**, cochez `azuml<id>vm1` puis cliquez sur **Arrêter**. Conservez les ressources nécessaires aux ateliers suivants. La suppression des ressources est facultative et irréversible. Limitez-la à vos propres ressources de laboratoire après le dernier exercice.

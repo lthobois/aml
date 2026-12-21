@@ -16,6 +16,19 @@ Remplacez `<id>` par votre numéro de participant à deux chiffres, par exemple 
 
 En cas de blocage, indiquez la référence en gras. Le préfixe `A4` identifie cet atelier. Les trois nombres qui suivent désignent le thème, l’action et la tâche.
 
+**Se repérer dans Azure Machine Learning Studio**
+
+La rubrique « Se repérer dans les interfaces Azure » de l’[atelier 1](Atelier01_Interface.md) détaille le vocabulaire et les manipulations de base. Les repères essentiels pour cet atelier sont les suivants :
+
+- « Connectez-vous à votre environnement Azure ML » signifie : ouvrez `https://ml.azure.com` avec le compte du laboratoire et choisissez `azuml<id>ws`. Le nom de l’espace actif figure en haut à droite.
+- Le menu de gauche donne accès aux espaces **Données**, **Concepteur**, **Étiquetage des données**, **Points de terminaison** et **Calcul**. S’il n’affiche que des icônes, cliquez sur **☰** en haut à gauche.
+- « Chargez dans un Dataset » signifie : créez une ressource de données tabulaire depuis **Données → Ressources de données → + Créer**, comme à l’étape A1-1.2.3. Renseignez chaque page de l’assistant, cliquez sur **Suivant**, puis sur **Créer** à la dernière page.
+- Un nouveau pipeline se crée dans **Concepteur** : vérifiez que l’onglet des composants classiques prédéfinis est sélectionné et cliquez sur la vignette **+**. Renommez le brouillon avec le bouton **Modifier** (icône de crayon) à côté de son titre. Vos jeux de données figurent dans l’onglet **Données** de la bibliothèque.
+- « Recherchez et ajoutez » un module signifie : saisissez son nom dans le champ de recherche de l’onglet **Composant**, puis glissez-le dans la zone de travail. Les ports d’entrée sont en haut d’un composant et les ports de sortie en bas. Survolez un port pour lire son nom.
+- Le panneau des paramètres s’ouvre par un double clic sur le composant. Le « sélecteur de colonnes » ou « sélecteur de variables » correspond au lien **Modifier la colonne**, validé par **Enregistrer**.
+- « Exécutez l’expérience » signifie : cliquez sur **Configurer & soumettre**, sélectionnez une expérience existante, par exemple `azuml<id>exec1`, choisissez le cluster de calcul `azuml<id>clu1`, puis **Vérifier + envoyer → Envoyer**. Ouvrez le travail par **Afficher les détails** et attendez l’état **Terminé**.
+- « Visualisez les résultats » d’un module signifie : dans le travail terminé, double-cliquez sur le module, ouvrez **Sorties + journaux**, puis l’icône **Aperçu des données** de la sortie voulue. Le graphe d’un travail est en lecture seule : les modifications se font dans le brouillon, accessible par **Concepteur → Brouillons de pipeline**.
+
 ## 1. Comparer des modèles de classification
 
 ### 1.1. Détecter les fraudes par machine à vecteurs de support (Support Vector Machine, SVM)
@@ -34,13 +47,13 @@ Voici les étapes en détail pour la réalisation de cette expérience Azure ML 
 
 - **A4-1.1.1** Connectez-vous sur votre environnement Azure ML.
 
-- **A4-1.1.2** Chargez dans un Dataset le fichier **creditcard.csv** et nommez le **dataset_creditcard**.
+- **A4-1.1.2** Chargez dans un Dataset le fichier **creditcard.csv** et nommez le **dataset_creditcard**. Le fichier pèse environ 150 Mo : le chargement peut durer plusieurs minutes. Gardez l’onglet du navigateur ouvert jusqu’à la fin de la création.
 
-- **A4-1.1.3** Recherchez et ajoutez le module **Select Columns in Dataset**.
+- **A4-1.1.3** Créez un nouveau pipeline dans le **Concepteur** et glissez **dataset_creditcard** depuis l’onglet **Données** de la bibliothèque. Recherchez et ajoutez le module **Select Columns in Dataset**.
 
 - **A4-1.1.4** Connectez la sortie du module **dataset_creditcard** à l'entrée du module **Select Columns in Dataset**.
 
-- **A4-1.1.5** Dans le panneau des propriétés de module **Select Columns in Dataset**, lancez le sélecteur de colonnes et sélectionnez toutes les variables sauf la variable **Time**.
+- **A4-1.1.5** Dans le panneau des propriétés de module **Select Columns in Dataset**, lancez le sélecteur de colonnes et sélectionnez toutes les variables sauf la variable **Time**. Utilisez la sélection par règles : partez de toutes les colonnes et ajoutez une règle d’exclusion sur le nom **Time**.
 
 - **A4-1.1.6** Recherchez et ajoutez le module **Split Data** à l'expérience. Renseignez le paramètre **Fraction of rows in the first output dataset** de ce module avec la valeur **0.75**, pour utiliser 75 % des données pour l'entraînement du modèle et 25 % pour le tester.
 
@@ -101,9 +114,9 @@ Pour réaliser l'expérience Azure ML, suivez les étapes ci-dessous :
 
 - **A4-1.3.1** Connectez-vous à votre environnement Azure ML.
 
-- **A4-1.3.2** Chargez dans un Dataset le fichier **carddata.csv** et donnez-lui le nom **dataset_carddata**. Ajoutez ce Dataset dans une expérience appelée **SVM Détection de maladie**.
+- **A4-1.3.2** Chargez dans un Dataset le fichier **carddata.csv** et donnez-lui le nom **dataset_carddata**. Ajoutez ce Dataset dans une expérience appelée **SVM Détection de maladie** : créez un nouveau pipeline dans le **Concepteur**, renommez-le ainsi avec le bouton **Modifier**, puis glissez **dataset_carddata** dans la zone de travail.
 
-- **A4-1.3.3** Visualisez le Dataset pour vérifier que les données sont bien chargées sans erreur. Vous devez avoir 609 lignes et 12 colonnes.
+- **A4-1.3.3** Visualisez le Dataset pour vérifier que les données sont bien chargées sans erreur. Vous devez avoir 609 lignes et 12 colonnes. Dans **Données → Ressources de données**, cliquez sur **dataset_carddata** puis sur l’onglet **Explorer**, ou double-cliquez sur le jeu dans le concepteur puis utilisez l’icône **Aperçu des données** de l’onglet **Sorties**.
 
 - **A4-1.3.4** Recherchez et ajoutez le module **Select Columns in Dataset**. Connectez la sortie du module **dataset_carddata** à l'entrée du module **Select Columns in Dataset**.
 
@@ -149,7 +162,7 @@ Nous allons donc tester l'utilisation du module **Tune Model Hyperparameters**.
 
 - **A4-1.4.1** Connectez-vous à Azure Machine Learning Studio.
 
-- **A4-1.4.2** Dans **Concepteur → Brouillons de pipeline**, clonez **SVM Détection de maladie** en **SVM Détection de maladie - Optimisation**.
+- **A4-1.4.2** Dans **Concepteur → Brouillons de pipeline**, ouvrez **SVM Détection de maladie**, puis utilisez **Cloner** comme sur l’illustration ci-dessous. Renommez la copie **SVM Détection de maladie - Optimisation** avec le bouton **Modifier** et vérifiez ce titre avant toute modification, pour ne pas altérer l’original.
 
 ![Option de duplication du pipeline dans le concepteur](Images/Atelier04/clonage.png)
 
@@ -170,7 +183,7 @@ Nous allons donc tester l'utilisation du module **Tune Model Hyperparameters**.
 
 - **A4-2.1.1** Connectez-vous à votre espace de travail **Azure Machine Learning Studio**.
 
-- **A4-2.1.2** Sélectionnez votre abonnement et l'espace de travail que vous avez créé.
+- **A4-2.1.2** Sélectionnez votre abonnement et l'espace de travail que vous avez créé. Sur la page d’accueil de `https://ml.azure.com`, cliquez sur `azuml<id>ws` dans la liste des espaces de travail. Si un autre espace est déjà ouvert, cliquez sur son nom en haut à droite pour changer.
 
 ### 2.2. Connecter le magasin de données au conteneur d’images
 
@@ -178,7 +191,7 @@ Utilisez une signature d’accès partagé (Shared Access Signature, SAS) de lec
 
 Les magasins de données Azure Machine Learning permettent de stocker les informations de connexion, comme votre identifiant d'abonnement et votre autorisation de jeton. Vous utilisez ici un magasin de données pour vous connecter au compte de stockage qui contient les images de ce tutoriel.
 
-- **A4-2.2.1** Sur le côté gauche de votre espace de travail, sélectionnez **Données**.
+- **A4-2.2.1** Dans le menu de gauche de votre espace de travail, sélectionnez **Données**.
 
 - **A4-2.2.2** Sélectionnez ensuite l'onglet **Magasins de données** puis cliquez sur le bouton **+ Créer**.
 
@@ -190,11 +203,11 @@ Les magasins de données Azure Machine Learning permettent de stocker les inform
   - Type d'authentification : **Jeton SAS**.
   - Jeton SAS : **saisissez le jeton temporaire fourni pour le laboratoire**. Conservez-le hors des fichiers de travail et des captures.
 
-- **A4-2.2.4** Sélectionnez **Créer** pour créer le magasin de données.
+- **A4-2.2.4** Sélectionnez **Créer** pour créer le magasin de données. Il apparaît ensuite dans l’onglet **Magasins de données**. Cliquez sur son nom puis sur **Parcourir** pour vérifier que le dossier **MultiClass - DogsCats** est visible. Un message d’autorisation refusée indique un jeton expiré ou incomplet.
 
 ### 2.3. Créer un projet de classification d’images
 
-- **A4-2.3.1** Sur le côté gauche de votre espace de travail, sélectionnez **Etiquetage des données**.
+- **A4-2.3.1** Dans le menu de gauche de votre espace de travail, sélectionnez **Étiquetage des données**. Si le menu n’affiche que des icônes, cliquez sur **☰** en haut à gauche pour lire les libellés.
 
 - **A4-2.3.2** Cliquez sur le bouton **+ Créer**.
 
@@ -253,7 +266,7 @@ Vous avez maintenant configuré vos ressources Azure et un projet d'étiquetage 
 
 - **A4-2.6.1** Dans **Machine Learning Studio**, sélectionnez **Étiquetage des données** sur le côté gauche pour rechercher votre projet.
 
-- **A4-2.6.2** Sélectionnez le lien **azuml\<id\>image** pour le projet puis cliquez sur le bouton **Données d'étiquette**.
+- **A4-2.6.2** Sélectionnez le lien **azuml\<id\>image** pour le projet puis cliquez sur le bouton **Données d'étiquette**. L’outil d’étiquetage affiche une page d’images, les classes à droite et le bouton **Envoyer** en bas.
 
 - **A4-2.6.3** Dans la barre de menu, sélectionnez le nombre d'images que vous souhaitez étiqueter en une seule fois. Vous devez étiqueter toutes ces images avant de pouvoir continuer. Changez de disposition uniquement quand vous avez une nouvelle page de données non étiquetées. Tout changement de disposition a pour effet d'effacer le travail de balisage en cours de la page.
 
@@ -307,7 +320,7 @@ L'état de l'exportation s'affiche juste en dessous du bouton **Exporter**.
 
 Ce pipeline utilise **Animal Images Dataset**. Vous pouvez l’exécuter même si l’accès au dossier DogsCats ou l’export des annotations manque.
 
-- **A4-3.1.2** Créez **Image classification** et ajoutez **Animal Images Dataset** depuis **Composant → Sample data**. Construisez le graphe ci-dessous. Conservez les réglages par défaut de DenseNet, des deux fractionnements et de l’entraînement.
+- **A4-3.1.2** Créez un nouveau pipeline nommé **Image classification** et ajoutez **Animal Images Dataset** depuis **Composant → Sample data** : dans l’onglet **Composant**, développez la catégorie **Sample data** ou saisissez `Animal` dans le champ de recherche. Construisez le graphe ci-dessous. Conservez les réglages par défaut de DenseNet, des deux fractionnements et de l’entraînement.
 
 ![Entraînement et évaluation du classifieur d’images](Images/Atelier04/classification.png)
 
@@ -317,7 +330,7 @@ Ce pipeline utilise **Animal Images Dataset**. Vous pouvez l’exécuter même s
 
 - **A4-3.1.5** Soumettez l’exécution sur `azuml<id>clu1` avec **Configurer & soumettre → Vérifier + envoyer → Envoyer**.
 
-- **A4-3.1.6** Comparez les données de sortie des étapes directement dans le concepteur.
+- **A4-3.1.6** Comparez les données de sortie des étapes directement dans le concepteur. Ouvrez le travail terminé, double-cliquez sur chaque étape et utilisez **Sorties + journaux**.
 
 - **A4-3.1.7** Dans les informations de sorties du module **Evaluate Model**, affichez le fichier **left_port_confusion_matrix\_\<...\>.png** dans la partie **Autres sorties** de l'onglet **Sorties + Journaux**.
 
@@ -331,7 +344,7 @@ Ce pipeline utilise **Animal Images Dataset**. Vous pouvez l’exécuter même s
 
 - **A4-3.2.3** Validez puis soumettez le brouillon sur `azuml<id>clu1`. Ouvrez la tâche terminée et vérifiez la sortie **Scored dataset**.
 
-- **A4-3.2.4** Depuis la tâche terminée, choisissez **Afficher plus de commandes → Déployer**. Nommez le service **azuml\<id\>endpoint3** et sélectionnez **AksCompute → azuml\<id\>aks2**. Ouvrez **Détails du déploiement** depuis la notification si nécessaire. Attendez l’état **Healthy** et actualisez la fiche si Studio signale un dépassement de délai.
+- **A4-3.2.4** Depuis la tâche terminée, choisissez **Afficher plus de commandes → Déployer**. **Afficher plus de commandes** correspond au bouton **...** de la barre d’actions, en haut de la page du travail. Nommez le service **azuml\<id\>endpoint3** et sélectionnez **AksCompute → azuml\<id\>aks2**. Ouvrez **Détails du déploiement** depuis la notification si nécessaire. Attendez l’état **Healthy** et actualisez la fiche si Studio signale un dépassement de délai.
 
 - **A4-3.2.5** Si le laboratoire fournit une adresse HTTPS (Hypertext Transfer Protocol Secure), relevez dans le schéma du service le nom de l’entrée, les champs où placer l’image et le nom de la sortie. L’onglet **Test** du Studio ne permet pas de lancer l’appel v1. Utilisez la méthode PowerShell d’[A1-3.4](Atelier01_Interface.md#34-tester-la-prédiction-depuis-windows-powershell) et adaptez le corps de la requête au schéma du service. Si le schéma demande du Base64, encodez localement une photo d’exercice autorisée avec la commande ci-dessous. Si seule une adresse HTTP est disponible, contrôlez **Scored dataset** dans Designer et reportez l’appel authentifié.
 
@@ -341,9 +354,9 @@ $imageBase64 = [Convert]::ToBase64String([IO.File]::ReadAllBytes((Resolve-Path -
 
 ### 3.3. Cloner le pipeline ozone et examiner les composants Python
 
-- **A4-3.3.1** Clonez le brouillon **Pipeline Ozone** de l’atelier 1 sous le nom **azuml\<id\>pipeline-ozone-python**.
+- **A4-3.3.1** Clonez le brouillon **Pipeline Ozone** de l’atelier 1 sous le nom **azuml\<id\>pipeline-ozone-python**. Ouvrez-le par **Concepteur → Brouillons de pipeline**, utilisez **Cloner**, puis renommez la copie avec le bouton **Modifier** avant de la modifier.
 
-- **A4-3.3.2** Remplacez **Linear Regression** par **Create Python Model** et collez le script ci-dessous. Reliez le modèle à **Train Model**, avec **MaxO3** comme cible, puis conservez le lot de test sur **Score Model**. Remplacez **Evaluate Model** par **Execute Python Script** et reliez **Score Model** à son entrée **Dataset1**.
+- **A4-3.3.2** Remplacez **Linear Regression** par **Create Python Model** et collez le script ci-dessous. Reliez le modèle à **Train Model**, avec **MaxO3** comme cible, puis conservez le lot de test sur **Score Model**. Remplacez **Evaluate Model** par **Execute Python Script** et reliez **Score Model** à son entrée **Dataset1**. Pour remplacer un module, sélectionnez-le, appuyez sur **Suppr**, ajoutez le nouveau module puis refaites les liaisons. Le script se colle dans la zone de code du panneau des paramètres de **Create Python Model**.
 
 ![Insertion des deux composants Python dans le pipeline ozone](Images/Atelier04/python-ozone.png)
 
@@ -382,4 +395,4 @@ Retrouvez les deux courbes de comparaison, la matrice de confusion et la sortie 
 
 **Fin de séance**
 
-Arrêtez les calculs individuels inutilisés. Conservez les ressources nécessaires aux ateliers suivants. La suppression des ressources est facultative et irréversible. Limitez-la à vos propres ressources de laboratoire après le dernier exercice.
+Arrêtez les calculs individuels inutilisés : dans **Calcul → Instances de calcul**, cochez `azuml<id>vm1` puis cliquez sur **Arrêter**. Conservez les ressources nécessaires aux ateliers suivants. La suppression des ressources est facultative et irréversible. Limitez-la à vos propres ressources de laboratoire après le dernier exercice.

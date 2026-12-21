@@ -16,13 +16,26 @@ Remplacez `<id>` par votre numéro de participant à deux chiffres, par exemple 
 
 En cas de blocage, indiquez la référence en gras. Le préfixe `A3` identifie cet atelier. Les trois nombres qui suivent désignent le thème, l’action et la tâche.
 
+**Se repérer dans Azure Machine Learning Studio**
+
+La rubrique « Se repérer dans les interfaces Azure » de l’[atelier 1](Atelier01_Interface.md) détaille le vocabulaire et les manipulations de base. Les repères essentiels pour cet atelier sont les suivants :
+
+- « Connectez-vous à votre environnement Azure ML » signifie : ouvrez `https://ml.azure.com` avec le compte du laboratoire et choisissez `azuml<id>ws`. Le nom de l’espace actif figure en haut à droite.
+- Le menu de gauche donne accès aux espaces **ML automatisé**, **Données**, **Concepteur**, **Points de terminaison** et **Calcul**. S’il n’affiche que des icônes, cliquez sur **☰** en haut à gauche.
+- « Chargez dans un Dataset » signifie : créez une ressource de données tabulaire depuis **Données → Ressources de données → + Créer**, comme à l’étape A1-1.2.3.
+- « Créez une nouvelle expérience » ou « créez un pipeline » dans le concepteur signifie : ouvrez **Concepteur**, vérifiez que l’onglet des composants classiques prédéfinis est sélectionné et cliquez sur la vignette **+**. Renommez le brouillon avec le bouton **Modifier** (icône de crayon) à côté de son titre.
+- « Recherchez et ajoutez » un module signifie : saisissez son nom dans le champ de recherche de l’onglet **Composant**, puis glissez-le dans la zone de travail. Les ports d’entrée sont en haut d’un composant et les ports de sortie en bas. Survolez un port pour lire son nom.
+- Le panneau des paramètres s’ouvre par un double clic sur le composant. Le « sélecteur de colonnes » correspond au lien **Modifier la colonne**, validé par **Enregistrer**.
+- « Exécutez l’expérience » signifie : cliquez sur **Configurer & soumettre**, sélectionnez une expérience existante, par exemple `azuml<id>exec1`, choisissez le cluster de calcul `azuml<id>clu1`, puis **Vérifier + envoyer → Envoyer**. Ouvrez le travail par **Afficher les détails** et attendez l’état **Terminé**.
+- « Visualisez les résultats » d’un module signifie : dans le travail terminé, double-cliquez sur le module, ouvrez **Sorties + journaux**, puis l’icône **Aperçu des données** de la sortie voulue. Le graphe d’un travail est en lecture seule : les modifications se font dans le brouillon, accessible par **Concepteur → Brouillons de pipeline**.
+
 ## 1. Lancer les régressions automatisées
 
 ### 1.1. Prédire MaxO3 en minimisant la racine de l’erreur quadratique moyenne normalisée
 
-- **A3-1.1.1** Dans l'espace de travail **Azure Machine Learning Studio**, naviguez vers l'espace **ML automatisé**.
+- **A3-1.1.1** Dans le menu de gauche d’**Azure Machine Learning Studio**, cliquez sur **ML automatisé**.
 
-- **A3-1.1.2** Cliquez sur le bouton **+ Nouveau travail ML automatisé**, puis entrez les valeurs suivantes en laissant les propriétés non spécifiées par défaut :
+- **A3-1.1.2** Cliquez sur le bouton **+ Nouveau travail ML automatisé**. L’assistant présente ses pages dans une colonne à gauche : paramètres de base, type de tâche et données, paramètres de la tâche, calcul, puis vérification. Renseignez chaque page, cliquez sur **Suivant**, puis envoyez le travail depuis la dernière page. Les paramètres de configuration supplémentaires et les limites s’ouvrent dans un volet latéral : validez-le avec **Enregistrer**. Entrez les valeurs suivantes en laissant les propriétés non spécifiées par défaut :
   - Nom de travail : **azuml\<id\>ozonemlauto**
   - Nom de l'expérience : **Sélectionner un nom existant**
   - Expérience existante : **azuml\<id\>expozone**
@@ -48,9 +61,9 @@ En cas de blocage, indiquez la référence en gras. Le préfixe `A3` identifie c
 
 Le second essai exclut notamment les k plus proches voisins (K-Nearest Neighbors, KNN). Les deux réglages produisent des métriques de sélection différentes. Pour comparer les modèles entre essais, évaluez-les avec la même métrique sur les mêmes observations. Si le laboratoire fournit un jeu de test ozone séparé, utilisez-le pour les deux essais et excluez ses lignes des données d’entraînement. Deux fractionnements automatiques à 20 % ne garantissent pas un test commun.
 
-- **A3-1.2.1** Dans l'espace de travail **Azure Machine Learning Studio**, naviguez vers l'espace **ML automatisé**.
+- **A3-1.2.1** Dans le menu de gauche d’**Azure Machine Learning Studio**, cliquez sur **ML automatisé**.
 
-- **A3-1.2.2** Observez que le précédent ML Automatisé est en cours d'exécution.
+- **A3-1.2.2** Observez que le précédent ML Automatisé est en cours d'exécution. Sa ligne dans la liste indique son état. Cliquez sur **Actualiser** si elle n’apparaît pas encore.
 
 - **A3-1.2.3** Cliquez sur le bouton **+ Nouveau travail ML automatisé**, puis entrez les valeurs suivantes en laissant les propriétés non spécifiées par défaut :
   - Nom du travail : **azuml\<id\>auto2**
@@ -75,7 +88,7 @@ Le second essai exclut notamment les k plus proches voisins (K-Nearest Neighbors
 
 ### 2.1. Importer Titanic.csv et inspecter les colonnes
 
-- **A3-2.1.1** Dans l'espace de travail, naviguez vers l'espace **Données**.
+- **A3-2.1.1** Dans le menu de gauche, cliquez sur **Données**.
 
 Nous allons utiliser le fichier source **Titanic.csv**, ses variables sont définies comme suit :
 
@@ -92,7 +105,7 @@ Nous allons utiliser le fichier source **Titanic.csv**, ses variables sont défi
 - **Cabin**: Numéro de cabine.
 - **Embarked**: Port d'embarquement (C = Cherbourg; Q = Queenstown; S = Southampton).
 
-- **A3-2.1.2** Dans l'onglet **Ressources de données**, cliquez sur le bouton **+ Créer**, puis entrez les valeurs suivantes en laissant les propriétés non spécifiées par défaut :
+- **A3-2.1.2** Dans l'onglet **Ressources de données**, cliquez sur le bouton **+ Créer**. Renseignez chaque page de l’assistant, cliquez sur **Suivant**, puis sur **Créer** à la dernière page. Entrez les valeurs suivantes en laissant les propriétés non spécifiées par défaut :
   - Nom : **dataset_titanic**
   - Type de données : interfaces de programmation (Application Programming Interfaces, API) du service, option **Types de données (à partir des API Azure ML v1) \\ Tabulaire**
   - Source pour votre ressource de données : **À partir de fichiers locaux**
@@ -106,9 +119,9 @@ Nous allons utiliser le fichier source **Titanic.csv**, ses variables sont défi
     - En-têtes de colonne : **Tous les fichiers ont les mêmes en-têtes**
     - Ignorer les lignes : **Aucun**
 
-- **A3-2.1.3** Dans l'espace de travail **Azure Machine Learning Studio**, naviguez vers l'espace **Concepteur**.
+- **A3-2.1.3** Dans le menu de gauche d’**Azure Machine Learning Studio**, cliquez sur **Concepteur**.
 
-- **A3-2.1.4** Cliquez sur le bouton **+** pour créer une nouvelle expérience de Machine learning.
+- **A3-2.1.4** Vérifiez que l’onglet des composants classiques prédéfinis est sélectionné, puis cliquez sur la vignette **+** pour créer un nouveau pipeline.
 
 La description ci-dessous va vous permettre de créer l'expérience suivante :
 
@@ -123,11 +136,11 @@ La description ci-dessous va vous permettre de créer l'expérience suivante :
 - **A3-2.2.3** Sélectionnez le module **Select Columns in Dataset**. Dans le panneau des paramètres à droite de l'écran :
   - Column : **Survived, Pclass, Sex, Age, SibSp, Parch et Fare** (7 colonnes)
 
-- **A3-2.2.4** Exécutez l'expérience.
+- **A3-2.2.4** Exécutez l'expérience. Ce premier essai sur `azuml<id>clu1` permet de vérifier la sélection de colonnes avant d’ajouter les étapes suivantes.
 
 - **A3-2.2.5** Recherchez et ajoutez le module **Edit Metadata**. Connectez la sortie du module **Select Column in Dataset** à l'entrée du module **Edit Metadata**.
 
-- **A3-2.2.6** Sélectionnez le module **Edit Metadata**. Dans le panneau de ses propriétés, cliquez sur le bouton **Modifier la colonne**. Tapez la variable **Sex**.
+- **A3-2.2.6** Sélectionnez le module **Edit Metadata**. Dans le panneau de ses propriétés, cliquez sur le bouton **Modifier la colonne**. Tapez la variable **Sex**, puis cliquez sur **Enregistrer**.
 
 - **A3-2.2.7** Sur le panneau des propriétés du module **Edit Metadata**, choisissez la valeur **Categorical** pour le paramètre **Categorical**. Cette opération permet de transformer la variable **Sex** de type String (de type chaîne de caractères) vers le type **Categorical**.
 
@@ -135,7 +148,7 @@ La description ci-dessous va vous permettre de créer l'expérience suivante :
 
 - **A3-2.2.9** Toujours dans le panneau des propriétés du module **Clean Missing Data**, affectez la valeur **Replace with median** au paramètre **Cleaning mode**.
 
-- **A3-2.2.10** Exécutez l'expérience et visualisez les résultats à la sortie du module **Clean Missing Data**.
+- **A3-2.2.10** Exécutez l'expérience et visualisez les résultats à la sortie du module **Clean Missing Data**. Dans l’aperçu, cliquez sur la colonne **Age** : ses statistiques à droite ne doivent plus signaler de valeur manquante.
 
 - **A3-2.2.11** Recherchez et ajoutez le module **Split Data**. Connectez la sortie du module **Clean Missing Data** à l'entrée de ce module et choisissez la valeur **0.8** pour le paramètre **Fraction of rows in the first output dataset**.
 
@@ -163,7 +176,7 @@ Les autres paramètres sont les mêmes que pour l'algorithme **Linear Regression
 
 - **A3-2.3.5** Passez en revue les informations des graphiques et données affichées.
 
-- **A3-2.3.6** Depuis le travail terminé, choisissez **Afficher plus de commandes → Créer un pipeline d’inférence → Pipeline d’inférence en temps réel**. Nommez le brouillon **Titanic - WebService**.
+- **A3-2.3.6** Depuis le travail terminé, choisissez **Afficher plus de commandes → Créer un pipeline d’inférence → Pipeline d’inférence en temps réel**. **Afficher plus de commandes** correspond au bouton **...** de la barre d’actions, en haut de la page du travail. Un nouveau brouillon s’ouvre dans le concepteur. Nommez-le **Titanic - WebService** avec le bouton **Modifier** à côté de son titre.
 
 - **A3-2.3.7** Dans le sélecteur de la branche d’échantillon, gardez **Pclass, Sex, Age, SibSp, Parch et Fare**. Reliez **Web Service Input** avant **Edit Metadata**. Conservez **Apply Transformation** pour appliquer à **Age** la médiane apprise et gardez le modèle entraîné raccordé à **Score Model**.
 
@@ -182,9 +195,9 @@ Le jeu [Spambase de l’Université de Californie à Irvine](https://archive.ics
 - Les trois suivantes décrivent les suites de majuscules consécutives. Elles donnent leur longueur moyenne, la longueur maximale et le nombre total de lettres majuscules.
 - La dernière colonne vaut 1 pour un courriel indésirable et 0 pour les autres.
 
-- **A3-2.4.1** Connectez-vous sur votre environnement **Azure ML** et créez un nouveau pipeline à l'aide du concepteur et donnez-lui le nom **Détection de spam**.
+- **A3-2.4.1** Connectez-vous sur votre environnement **Azure ML** et créez un nouveau pipeline à l'aide du concepteur et donnez-lui le nom **Détection de spam**. Créez d’abord le jeu de données de l’étape suivante si vous préférez le trouver directement dans l’onglet **Données** de la bibliothèque.
 
-- **A3-2.4.2** Chargez le jeu de données du fichier **Spambase.csv** dans un **Dataset** appelé **dataset_spambase**. Attention, lorsque vous sélectionnez ce fichier, indiquez que c'est un fichier csv sans en-têtes.
+- **A3-2.4.2** Chargez le jeu de données du fichier **Spambase.csv** dans un **Dataset** appelé **dataset_spambase**. Attention, lorsque vous sélectionnez ce fichier, indiquez que c'est un fichier csv sans en-têtes : dans la page des paramètres de l’assistant, choisissez l’option sans en-tête du champ **En-têtes de colonne**. Les colonnes reçoivent alors les noms **Column1** à **Column58**, visibles dans l’aperçu de cette page. Si la première ligne de données sert de noms de colonnes, revenez à cette page avec **Précédent**.
 
 - **A3-2.4.3** Ajoutez **Split Data** après `dataset_spambase`. Fixez la fraction du premier lot à `0.5`, activez le fractionnement aléatoire et fixez sa graine à `0`. Réutilisez ces réglages et ce jeu de données dans les deux essais.
 
@@ -244,7 +257,7 @@ Pour illustrer l'algorithme k-means dans l'environnement Azure ML, veuillez suiv
 
 - **A3-3.1.2** Créez une nouvelle expérience Machine Learning et donnez-lui le nom **Algorithme k-means**.
 
-- **A3-3.1.3** Chargez dans un Dataset les données du fichier **kmeans.csv** sous le nom **dataset_kmeans**. Attention, lorsque vous sélectionnez ce fichier, indiquez que c'est un fichier csv sans en-têtes.
+- **A3-3.1.3** Chargez dans un Dataset les données du fichier **kmeans.csv** sous le nom **dataset_kmeans**. Attention, lorsque vous sélectionnez ce fichier, indiquez que c'est un fichier csv sans en-têtes, comme pour `dataset_spambase`. L’aperçu doit afficher les colonnes **Column1** et **Column2**.
 
 - **A3-3.1.4** Recherchez le **Dataset dataset_kmeans** et ajoutez-le dans l'expérience.
 
@@ -289,7 +302,7 @@ Dans les résultats du module Convert to Dataset, le nombre de colonnes dont le 
 
 - **A3-3.2.1** Connectez-vous à votre environnement Azure ML.
 
-- **A3-3.2.2** Dans **Concepteur → Brouillons de pipeline**, clonez **Pipeline Ozone** en **Pipeline Ozone - comparaison**. Ajoutez **Neural Network Regression** dans cette copie et conservez le fractionnement et la branche linéaire.
+- **A3-3.2.2** Dans **Concepteur → Brouillons de pipeline**, ouvrez **Pipeline Ozone**, puis utilisez **Cloner** dans la barre d’actions, ou sous **...** si le bouton n’est pas visible. Renommez la copie **Pipeline Ozone - comparaison** avec le bouton **Modifier** et vérifiez ce titre avant toute modification, pour ne pas altérer l’original. Ajoutez **Neural Network Regression** dans cette copie et conservez le fractionnement et la branche linéaire.
 
 Ce module correspond à l'algorithme Réseau de neurones et ces paramètres sont définis comme suit :
 
@@ -336,9 +349,9 @@ Voici le pipeline que vous devez obtenir :
 
 ### 4.1. Créer le cluster d’inférence aks2
 
-- **A3-4.1.1** Dans l'espace de travail **Azure Machine Learning Studio**, naviguez vers l'espace **Calcul**.
+- **A3-4.1.1** Dans le menu de gauche d’**Azure Machine Learning Studio**, cliquez sur **Calcul**.
 
-- **A3-4.1.2** Dans l'onglet **Clusters Kubernetes**, cliquez sur le bouton **Nouveau** pour créer un nouveau cluster **AksCompute** puis entrez les valeurs suivantes en laissant les propriétés non spécifiées par défaut :
+- **A3-4.1.2** Dans l'onglet **Clusters Kubernetes**, cliquez sur le bouton **Nouveau** pour créer un nouveau cluster **AksCompute**, comme pour `azuml<id>aks1` à l’étape A1-3.1.2, puis entrez les valeurs suivantes en laissant les propriétés non spécifiées par défaut :
   - Service Kubernetes : **Créer nouveau**
   - Localisation : **France Central**
   - Taille de machine virtuelle : **Standard_D4s_v3**
@@ -346,15 +359,15 @@ Voici le pipeline que vous devez obtenir :
   - Objectif du cluster : **Dev/Test**
   - Nombre de nœuds : **2**
 
-Continuez l'atelier le temps que le cluster se déploie.
+Continuez l'atelier le temps que le cluster se déploie. La création peut durer plusieurs dizaines de minutes. Le cluster est utilisable lorsque l’onglet **Clusters Kubernetes** affiche l’état **Réussi**.
 
 ### 4.2. Examiner les essais automatisés et déployer le modèle sur aks2
 
-- **A3-4.2.1** Dans l'espace de travail **Azure Machine Learning Studio**, naviguez vers l'espace **ML automatisé**.
+- **A3-4.2.1** Dans le menu de gauche d’**Azure Machine Learning Studio**, cliquez sur **ML automatisé**.
 
-- **A3-4.2.2** Vérifiez que l'exécution du ML automatisé est terminée.
+- **A3-4.2.2** Vérifiez que l'exécution du ML automatisé est terminée. Si plusieurs travaux figurent dans la liste, repérez **azuml\<id\>ozonemlauto** dans la colonne du nom d’affichage.
 
-- **A3-4.2.3** Affichez les informations du ML automatisé et parcourez les différents onglets :
+- **A3-4.2.3** Cliquez sur le nom du travail pour afficher ses informations, puis parcourez les différents onglets en haut de la page :
   - Vue d'ensemble
   - Garde-fous des données
     - Cliquez sur Voir les détails supplémentaires si présent
@@ -364,13 +377,13 @@ Continuez l'atelier le temps que le cluster se déploie.
   - Exécutions enfants
     - Parcourez plusieurs entités et comparez leurs paramètres
 
-- **A3-4.2.4** Dans la fiche du meilleur modèle, choisissez **Déployer → Service web**. Sélectionnez les paramètres suivants.
+- **A3-4.2.4** Dans l’onglet **Modèles**, cliquez sur le nom de l’algorithme en tête de liste pour ouvrir la fiche du meilleur modèle. Dans cette fiche, choisissez **Déployer → Service web**. Le volet de déploiement s’ouvre à droite. Sélectionnez les paramètres suivants, puis cliquez sur **Déployer**.
   - Nom **azuml\<id\>endpoint2**
   - Type de calcul **AksCompute**
   - Calcul **azuml\<id\>aks2**
   - Authentification activée et type **Authentification basée sur un jeton**
 
-- **A3-4.2.5** Ouvrez **Points de terminaison**. Si le service n’apparaît pas, utilisez **Détails du déploiement** dans la notification ou ouvrez le lien du service dans le résumé du modèle.
+- **A3-4.2.5** Dans le menu de gauche, ouvrez **Points de terminaison**, onglet **Points de terminaison en temps réel**. Si le service n’apparaît pas, utilisez **Détails du déploiement** dans la notification ou ouvrez le lien du service dans le résumé du modèle.
 
 - **A3-4.2.6** Affichez les propriétés du point de terminaison en temps réel **azuml\<id\>endpoint2** et parcourez les informations affichées.
 
@@ -380,9 +393,9 @@ Continuez l'atelier le temps que le cluster se déploie.
 
 Les deux appels utilisent le même objet JSON (JavaScript Object Notation), un format textuel de données structurées. Seule **Date** change. L’onglet **Test** du Studio ne prend pas en charge les déploiements classiques v1.
 
-- **A3-4.3.1** Relevez l’adresse du service et son schéma dans **Détails**. Vérifiez le nom de l’entrée et le type de **Date**. Si le service fournit uniquement une adresse HTTP, comparez les deux corps de requête sans les envoyer et poursuivez l’atelier.
+- **A3-4.3.1** Relevez l’adresse du service et son schéma dans **Détails**. L’onglet **Consommer** de la fiche affiche aussi l’adresse et les informations d’authentification. Vérifiez le nom de l’entrée et le type de **Date**. Si le service fournit uniquement une adresse HTTP, comparez les deux corps de requête sans les envoyer et poursuivez l’atelier.
 
-- **A3-4.3.2** Si le laboratoire fournit une adresse HTTPS (Hypertext Transfer Protocol Secure), adaptez le nom de l’entrée `data` au schéma publié et exécutez le script suivant dans Windows PowerShell. Saisissez le jeton valide à l’invite de mot de passe.
+- **A3-4.3.2** Si le laboratoire fournit une adresse HTTPS (Hypertext Transfer Protocol Secure), adaptez le nom de l’entrée `data` au schéma publié et exécutez le script suivant dans Windows PowerShell. Dans Windows PowerShell ISE (Integrated Scripting Environment, environnement de script intégré), ouvert depuis le menu **Démarrer**, collez le script dans le volet supérieur puis appuyez sur **F5**. Saisissez le jeton valide à l’invite de mot de passe.
 
 ```powershell
 $adresse = Read-Host "Adresse HTTPS du service AutoML"
@@ -430,4 +443,4 @@ Dans **Evaluate Model**, comparez uniquement les branches qui partagent les mêm
 
 **Fin de séance**
 
-Arrêtez les calculs individuels inutilisés. Conservez les ressources nécessaires aux ateliers suivants. La suppression des ressources est facultative et irréversible. Limitez-la à vos propres ressources de laboratoire après le dernier exercice.
+Arrêtez les calculs individuels inutilisés : dans **Calcul → Instances de calcul**, cochez `azuml<id>vm1` puis cliquez sur **Arrêter**. Conservez les ressources nécessaires aux ateliers suivants. La suppression des ressources est facultative et irréversible. Limitez-la à vos propres ressources de laboratoire après le dernier exercice.
