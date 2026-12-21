@@ -1,0 +1,385 @@
+# Atelier 4 — Traiter les anomalies, les images et les données tabulaires
+
+**Résultat attendu**
+
+Entraînez des modèles sur des classes déséquilibrées, comparez deux classifieurs et préparez une classification d’images. Vous contrôlerez les erreurs de chaque modèle et intégrerez du code Python au pipeline ozone.
+
+**Préparation**
+
+Les données locales sont dans le dossier `Atelier/AZL_Ateliers` du kit AZL.
+
+Les fichiers `creditcard.csv` et `carddata.csv`, le brouillon **Pipeline Ozone**, un accès temporaire en lecture aux images du laboratoire et le cluster d’inférence de l’atelier 3. Utilisez uniquement des données d’exercice. L’exemple médical sert à comparer des algorithmes.
+
+Utilisez Azure Machine Learning (Azure ML), le service d’apprentissage automatique de Microsoft, avec le compte et les quotas du laboratoire. Les fichiers de données au format CSV (Comma-Separated Values) contiennent des champs séparés par des virgules. Les menus correspondent à l’environnement v1. Si un composant manque, examinez les exemples et les sorties décrites avant de poursuivre les étapes indépendantes.
+
+Remplacez `<id>` par votre numéro de participant à deux chiffres, par exemple `07` pour `azuml07ws`. Reprenez les noms et suffixes de votre espace de travail. Les objets internes sans numéro restent dans votre espace dédié.
+
+En cas de blocage, indiquez la référence en gras. Le préfixe `A4` identifie cet atelier. Les trois nombres qui suivent désignent le thème, l’action et la tâche.
+
+## 1. Comparer des modèles de classification
+
+### 1.1. Détecter les fraudes par machine à vecteurs de support (Support Vector Machine, SVM)
+
+La réalisation d'une expérience Azure ML avec un algorithme SVM suit globalement les mêmes étapes que pour les expériences des modules précédents.
+
+Un jeu de données issu du site kaggle.com sera utilisé. Il s'agit d'un Dataset du monde réel contenant 284 807 transactions par carte de crédit. Parmi ces transactions, 492 représentent des fraudes. Vous trouverez ce jeu de données dans le fichier creditcard.csv disponible en téléchargement sur le site : <https://www.kaggle.com/eikedehling/exploring-class-imbalance-resampling-and-weights/data> ou dans le répertoire des fichiers de l'atelier.
+
+Ce jeu de données est défini par 28 variables anonymes qui sont les résultats d'une ACP (Analyse en Composantes Principales - Méthode statistique utilisée pour réduire la dimensionnalité des données tout en conservant l'essentiel de leur variance) réalisée sur les données d'origines, plus trois autres variables Time, Amount et Class définies comme suit :
+
+- Time : représente le temps en secondes passé depuis la première transaction du Dataset.
+- Amount : indique la somme d'argent concernée par la transaction.
+- Class : c'est la variable binaire à expliquer. Elle indique si la transaction est frauduleuse ou pas. Elle vaut 0 si la transaction est normale, sinon elle vaut 1 si la transaction est frauduleuse.
+
+Voici les étapes en détail pour la réalisation de cette expérience Azure ML pour la détection des transactions frauduleuses de cartes de crédit :
+
+- **A4-1.1.1** Connectez-vous sur votre environnement Azure ML.
+
+- **A4-1.1.2** Chargez dans un Dataset le fichier **creditcard.csv** et nommez le **dataset_creditcard**.
+
+- **A4-1.1.3** Recherchez et ajoutez le module **Select Columns in Dataset**.
+
+- **A4-1.1.4** Connectez la sortie du module **dataset_creditcard** à l'entrée du module **Select Columns in Dataset**.
+
+- **A4-1.1.5** Dans le panneau des propriétés de module **Select Columns in Dataset**, lancez le sélecteur de colonnes et sélectionnez toutes les variables sauf la variable **Time**.
+
+- **A4-1.1.6** Recherchez et ajoutez le module **Split Data** à l'expérience. Renseignez le paramètre **Fraction of rows in the first output dataset** de ce module avec la valeur **0.75**, pour utiliser 75 % des données pour l'entraînement du modèle et 25 % pour le tester.
+
+- **A4-1.1.7** Connectez la sortie du module **Select Columns in Dataset** à l'entrée du module **Split Data**.
+
+- **A4-1.1.8** Recherchez et ajoutez à l'expérience le module **Train Model**. Puis, connectez la sortie à gauche du module **Split Data** à l'entrée à droite du module **Train Model**.
+
+- **A4-1.1.9** Sélectionnez le module **Train Model** et lancez le sélecteur de variables. Sélectionnez la variable **Class**.
+
+- **A4-1.1.10** Recherchez et ajoutez le module **Two-Class Support Vector Machine**.
+
+Ce module représente un modèle SVM qui n'est pas encore entraîné. Le module **Train Model** sera justement utilisé pour entraîner ce modèle SVM sur le jeu de données **dataset_creditcard**. Les paramètres de ce module sont définis comme suit :
+
+- Number of iterations : ce paramètre indique le nombre d'itérations que l'algorithme doit effectuer sur le jeu de données pour construire le modèle.
+- Lambda : ce paramètre indique la valeur à utiliser pour la sanction des grandes valeurs des paramètres du modèle pour défavoriser la construction des modèles complexes. Il est comparable avec le paramètre L1 regularization weight de l'algorithme de la régression logistique.
+- Project to the unit sphere : indique si les coefficients du modèle doivent être normalisés ou pas.
+
+- **A4-1.1.11** Connectez la sortie du module **Two-Class Support Vector Machine** à l'entrée du module **Train Model**.
+
+- **A4-1.1.12** Recherchez et ajoutez le module **Score Model**. Connectez la sortie du module **Train Model** à l'entrée à gauche du **Module Score Model**. Connectez la sortie à droite du module **Split Data** à l'entrée à droite du module **Score Model**.
+
+- **A4-1.1.13** Recherchez et ajoutez le module **Evaluate Model**. Connectez la sortie du module **Score Model** à l'entrée du module **Evaluate Model**.
+
+- **A4-1.1.14** Exécutez l'expérience.
+
+- **A4-1.1.15** Cliquez sur la sortie du module **Evaluate Model** pour visualiser les résultats.
+
+La courbe ROC (Receiver Operating Characteristic) compare les taux de vrais et de faux positifs selon le seuil. Examinez l’aire sous la courbe (Area Under the Curve, AUC), puis le rappel et le score F1, qui combine la précision et le rappel, à un seuil donné.
+
+Un modèle qui classe systématiquement chaque transaction comme normale obtient une forte proportion de réponses exactes (accuracy), tout en manquant toutes les fraudes.
+
+Dans **Evaluate Model**, partez du seuil `0.5` et vérifiez la matrice de confusion. Si le rappel vaut zéro, aucune fraude n’a été détectée. Dans ce cas, une précision affichée à 1 peut coïncider avec zéro prédiction positive. Déplacez le seuil puis observez comment le nombre de fraudes détectées et celui des fausses alertes évoluent.
+
+### 1.2. Identifier les variables de carddata.csv
+
+- **A4-1.2.1** Ouvrez **carddata.csv** et repérez la cible **chd** dans les douze variables décrites ci-dessous. Identifiez les deux valeurs qui indiquent la présence ou l’absence de la maladie.
+
+Les données utilisées sont le résultat d'un suivi médical sur sept ans de 609 hommes. Pour chaque homme sont associées 12 variables, une variable à prédire et 11 variables explicatives. Bien sûr, dans ce jeu de données d'apprentissage et de test, la variable à prédire est également renseignée. Voici la définition de ces 12 variables :
+
+- id : identifiant unique d'un homme.
+- chd : la variable à expliquer. Cette variable prend la valeur 1 pour indiquer que la maladie est présente, sinon, elle prend la valeur 0.
+- cat : si elle vaut 1, alors la catécholamine a été détectée élevée. Sinon elle vaut 0.
+- age : indique l'âge d'un homme.
+- chl : indique le taux de cholestérol.
+- smk : elle vaut 1 si l'individu est fumeur, elle vaut 0 sinon.
+- ecg : si elle vaut 1, alors un électrocardiogramme anormal a été réalisé sur l'individu, elle vaut 0 sinon.
+- dbp : indique la pression artérielle diastolique.
+- sbp : indique la pression artérielle systolique.
+- hpt : elle vaut 1 pour indiquer la présence d'une forte pression sanguine chez l'individu, sinon elle vaut 0.
+- ch : Cette variable vaut 1 si l'individu a présenté un niveau élevé de catécholamine et une forte pression sanguine. Elle vaut 0 si l'individu n'a présenté ni un niveau élevé de catécholamine ni une forte pression sanguine.
+- cc : Cette variable rapporte donc le niveau de cholestérol uniquement pour les hommes ayant présenté un niveau élevé de catécholamine.
+
+### 1.3. Comparer un SVM et un réseau de neurones sur la cible chd
+
+Comparez deux branches sur une partition commune. L’une entraîne une machine à vecteurs de support, l’autre un réseau de neurones. Les deux prédisent la variable **chd**.
+
+Pour réaliser l'expérience Azure ML, suivez les étapes ci-dessous :
+
+- **A4-1.3.1** Connectez-vous à votre environnement Azure ML.
+
+- **A4-1.3.2** Chargez dans un Dataset le fichier **carddata.csv** et donnez-lui le nom **dataset_carddata**. Ajoutez ce Dataset dans une expérience appelée **SVM Détection de maladie**.
+
+- **A4-1.3.3** Visualisez le Dataset pour vérifier que les données sont bien chargées sans erreur. Vous devez avoir 609 lignes et 12 colonnes.
+
+- **A4-1.3.4** Recherchez et ajoutez le module **Select Columns in Dataset**. Connectez la sortie du module **dataset_carddata** à l'entrée du module **Select Columns in Dataset**.
+
+- **A4-1.3.5** Dans le panneau des propriétés du module **Select Columns in Dataset**, sélectionnez toutes les variables sauf **id** et **smk**.
+
+- **A4-1.3.6** Recherchez et ajoutez le module **Split Data** et renseignez le paramètre **Fraction of rows in the first output dataset** avec la valeur **0.75**. Connectez la sortie du module **Select Columns in Dataset** à l'entrée du module **Split Data**.
+
+- **A4-1.3.7** Recherchez et ajoutez le module **Two-Class Support Vector Machine**.
+
+- **A4-1.3.8** Recherchez et ajoutez le module **Train Model**. Connectez la sortie du module **Two-Class Support Vector Machine** à l'entrée à gauche du module **Train Model**.
+
+- **A4-1.3.9** Connectez la sortie à gauche du module **Split Data** à l'entrée à droite du module **Train Model**.
+
+- **A4-1.3.10** Sélectionnez le module **Train Model** et lancez le sélecteur de variables. Sélectionnez la variable **chd** et validez.
+
+- **A4-1.3.11** Recherchez et ajoutez le module **Score Model**. Connectez la sortie du module **Train Model** à l'entrée à gauche du module **Score Model** et connectez la sortie à droite du module **Split Data** à l'entrée à droite du module **Score Model**.
+
+- **A4-1.3.12** Recherchez et ajoutez le module **Evaluate Model**. Connectez la sortie du module **Score Model** à l'entrée à gauche du module **Evaluate Model**.
+
+- **A4-1.3.13** Recherchez et ajoutez le module **Two-Class Neural Network**.
+
+- **A4-1.3.14** Recherchez et ajoutez le module **Train Model**. Connectez la sortie du module **Two-Class Neural Network** à l'entrée à gauche du module **Train Model**. Connectez la sortie à gauche du module **Split Data** à l'entrée à droite du module **Train Model**. Lancez le sélecteur de variable du module **Train Model** et sélectionnez la variable **chd**.
+
+- **A4-1.3.15** Recherchez et ajoutez un module **Score Model**. Connectez la sortie du module **Train Model** à l'entrée à gauche du module **Score Model** et connectez la sortie à droite du module **Split Data** à l'entrée à droite du module **Score Model**.
+
+- **A4-1.3.16** Connectez la sortie du module **Score Model** à l'entrée à droite du module **Evaluate Model**.
+
+Le fait d'utiliser le même module **Evaluate Model** permet de comparer facilement les deux modèles.
+
+- **A4-1.3.17** Après l'exécution de l'expérience, analysez les résultats.
+
+Sur les courbes ROC, identifiez le SVM par le libellé **Jeu de données avec score (port gauche)** et le réseau de neurones par **Jeu de données avec score à comparer (port droit)**.
+
+Lorsque l'on regarde la courbe de rappel-précision, il est souhaitable que l'algorithme ait à la fois une précision élevée et un rappel élevé. Cependant, la plupart des algorithmes d'apprentissage automatique impliquent souvent un compromis entre les deux. Une bonne courbe précision-rappel (PR) a une plus grande AUC (aire sous la courbe). Dans cet exemple, le SVM paraît plus pertinent. Vérifiez ce classement sur votre partition.
+
+Outre l'objectif de vous familiariser avec l'utilisation d’Azure ML, le but de cet exemple est de montrer la différence potentielle entre deux algorithmes. Le data scientist pourra obtenir des résultats produisant de meilleures performances que ceux obtenus dans l'exemple en faisant plusieurs tests avec différents paramétrages.
+
+### 1.4. Optimiser les hyperparamètres sur une copie du pipeline
+
+Pour le modèle précèdent, plusieurs changements de paramètres sont possibles afin de rechercher un modèle présentant de meilleure performance que ceux obtenus. Par exemple, au niveau du module **Select Columns in Dataset**, certaines variables peuvent être ajoutées ou supprimées de l'étude. Le module **Tune Model Hyperparameters** peut remplacer le module **Train Model** pour lancer plusieurs tests avec différents paramétrages.
+
+Nous allons donc tester l'utilisation du module **Tune Model Hyperparameters**.
+
+- **A4-1.4.1** Connectez-vous à Azure Machine Learning Studio.
+
+- **A4-1.4.2** Dans **Concepteur → Brouillons de pipeline**, clonez **SVM Détection de maladie** en **SVM Détection de maladie - Optimisation**.
+
+![Option de duplication du pipeline dans le concepteur](Images/Atelier04/clonage.png)
+
+- **A4-1.4.3** Conservez `dataset_carddata`, son filtre, **Split Data** et la branche SVM de référence. Remplacez la branche neuronale par **Two-Class Support Vector Machine → Tune Model Hyperparameters → Score Model**. Fournissez le lot d’apprentissage au réglage, reliez la sortie **Trained best model** au port modèle de **Score Model**, puis utilisez le même lot de test que pour la référence. Raccordez cette nouvelle prédiction au port droit d’**Evaluate Model**.
+
+
+- **A4-1.4.4** Dans **Tune Model Hyperparameters**, sélectionnez la colonne cible **chd** par nom. Si le sélecteur n’accepte que l’index, utilisez **1** avec l’ordre des colonnes obtenu après exclusion de **id** et **smk**.
+
+- **A4-1.4.5** Observez les paramètres du module **Tune Model Hyperparameters** sans les modifier.
+
+- **A4-1.4.6** Lancez l'expérimentation puis analysez les courbes de résultats.
+
+- **A4-1.4.7** Comparez les courbes à celles du pipeline initial sur le même lot de test. À rappel égal, une meilleure précision indique moins de fausses alertes parmi les prédictions positives.
+
+## 2. Étiqueter les photos de chiens et de chats
+
+### 2.1. Ouvrir les ressources de données du studio
+
+- **A4-2.1.1** Connectez-vous à votre espace de travail **Azure Machine Learning Studio**.
+
+- **A4-2.1.2** Sélectionnez votre abonnement et l'espace de travail que vous avez créé.
+
+### 2.2. Connecter le magasin de données au conteneur d’images
+
+Utilisez une signature d’accès partagé (Shared Access Signature, SAS) de lecture valable pour le conteneur. En cas de refus, contrôlez son périmètre et son expiration. Sans accès, passez à **A4-3.1**. Le jeu étiqueté et son export sont attendus seulement si le laboratoire fournit le jeton.
+
+Les magasins de données Azure Machine Learning permettent de stocker les informations de connexion, comme votre identifiant d'abonnement et votre autorisation de jeton. Vous utilisez ici un magasin de données pour vous connecter au compte de stockage qui contient les images de ce tutoriel.
+
+- **A4-2.2.1** Sur le côté gauche de votre espace de travail, sélectionnez **Données**.
+
+- **A4-2.2.2** Sélectionnez ensuite l'onglet **Magasins de données** puis cliquez sur le bouton **+ Créer**.
+
+- **A4-2.2.3** Remplissez le formulaire avec les paramètres suivants :
+  - Nom du magasin de données : **azuml\<id\>label**
+  - Type de magasin de données : **Stockage Blob Azure**
+  - Méthode de sélection du compte : **Entrer manuellement**.
+  - Adresse web (Uniform Resource Locator, URL) : **https://azureopendatastorage.blob.core.windows.net/openimagescontainer**
+  - Type d'authentification : **Jeton SAS**.
+  - Jeton SAS : **saisissez le jeton temporaire fourni pour le laboratoire**. Conservez-le hors des fichiers de travail et des captures.
+
+- **A4-2.2.4** Sélectionnez **Créer** pour créer le magasin de données.
+
+### 2.3. Créer un projet de classification d’images
+
+- **A4-2.3.1** Sur le côté gauche de votre espace de travail, sélectionnez **Etiquetage des données**.
+
+- **A4-2.3.2** Cliquez sur le bouton **+ Créer**.
+
+- **A4-2.3.3** Utilisez l'entrée suivante pour le formulaire **Détails du projet** :
+  - Nom du projet : **azuml\<id\>image**
+  - Type de média : **Image**
+  - Type de tâche d'étiquetage : **Classification d'images (plusieurs classes)**
+
+- **A4-2.3.4** Sélectionnez **Suivant** pour poursuivre la création du projet
+
+- **A4-2.3.5** Sélectionnez **Suivant** pour continuer. Vous n'utiliserez pas de fournisseurs externes pour cet atelier.
+
+### 2.4. Associer le dossier DogsCats et régler l’actualisation
+
+- **A4-2.4.1** Dans le formulaire **Sélectionner ou créer un jeu de données**, sélectionnez + **Créer**.
+
+- **A4-2.4.2** Utilisez les éléments suivants pour le formulaire **Créer une ressource de données**:
+  - Nom : **images-for-process**
+  - Type : **Dossier (uri_folder)**
+  - Source : **À partir du stockage Azure**
+  - Sélectionner un magasin de données : **azuml\<id\>label**
+  - Chemin de stockage : **MultiClass - DogsCats/**
+
+- **A4-2.4.3** Dans le formulaire **Sélectionner ou créer un jeu de données**, sélectionnez **images-for-process** et cliquez sur **Suivant**.
+
+Si vous envisagez d'ajouter de nouvelles images à votre jeu de données, l'actualisation incrémentielle recherche ces nouvelles images et les ajoute à votre projet. Lorsque vous activez cette fonctionnalité, le projet recherche régulièrement de nouvelles images. Comme vous n'allez pas ajouter de nouvelles images au magasin de données pour cet atelier, laissez cette fonctionnalité désactivée.
+
+- **A4-2.4.4** Sélectionnez **Suivant** pour continuer.
+
+### 2.5. Définir les classes Cat, Dog et Uncertain et ajouter les consignes
+
+- **A4-2.5.1** Dans le formulaire **Classes d'étiquettes**, ajoutez les étiquettes suivantes :
+  - Cat
+  - Dog
+  - Uncertain
+
+- **A4-2.5.2** Sélectionnez **Suivant** quand vous avez ajouté toutes les étiquettes.
+
+Dans le formulaire Instructions d'étiquetage, vous pouvez indiquer un lien vers un site web qui fournit des instructions détaillées pour vos étiqueteurs. Nous allons laisser cette valeur vide pour cet atelier.
+
+- **A4-2.5.3** Saisissez **Atelier d’étiquetage - Chats & Chiens** comme description de la tâche.
+
+- **A4-2.5.4** Sélectionnez **Suivant**.
+
+- **A4-2.5.5** Dans la section **Contrôle qualité**, sélectionnez **Suivant**.
+
+- **A4-2.5.6** Dans la section **Étiquetage assisté par ML**, décochez la case. L'étiquetage assisté par ML requiert plus de données que ce que vous allez utiliser dans cet atelier.
+
+- **A4-2.5.7** Sélectionnez **Créer un projet**.
+
+Cette page ne s'actualise pas toujours automatiquement. Après une pause, actualisez manuellement la page jusqu'à ce que l'état du projet indique **Créé**.
+
+### 2.6. Étiqueter et soumettre les images par page
+
+Vous avez maintenant configuré vos ressources Azure et un projet d'étiquetage de données. Il est temps d'ajouter des étiquettes à vos données.
+
+- **A4-2.6.1** Dans **Machine Learning Studio**, sélectionnez **Étiquetage des données** sur le côté gauche pour rechercher votre projet.
+
+- **A4-2.6.2** Sélectionnez le lien **azuml\<id\>image** pour le projet puis cliquez sur le bouton **Données d'étiquette**.
+
+- **A4-2.6.3** Dans la barre de menu, sélectionnez le nombre d'images que vous souhaitez étiqueter en une seule fois. Vous devez étiqueter toutes ces images avant de pouvoir continuer. Changez de disposition uniquement quand vous avez une nouvelle page de données non étiquetées. Tout changement de disposition a pour effet d'effacer le travail de balisage en cours de la page.
+
+- **A4-2.6.4** Sélectionnez une ou plusieurs images, puis une balise à appliquer à la sélection. La balise s'affiche sous l'image. Continuez de sélectionner et de baliser toutes les images de la page. Pour sélectionner toutes les images affichées simultanément, choisissez Tout sélectionner. Pour appliquer une balise, sélectionnez au moins une image.
+
+Conseil : Vous pouvez sélectionner les neuf premières étiquettes à l'aide des touches numériques du clavier.
+
+- **A4-2.6.5** Une fois que toutes les images de la page sont balisées, sélectionnez **Envoyer** pour envoyer ces étiquettes.
+
+Une fois que vous avez envoyé les étiquettes relatives aux données disponibles, Azure actualise la page en affichant un nouvel ensemble d'images provenant de la file d'attente de travail.
+
+- **A4-2.6.6** Répétez l'opération pour deux ou trois pages maximum (Les données ne seront pas utilisées ultérieurement).
+
+### 2.7. Examiner les annotations et rejeter les erreurs
+
+- **A4-2.7.1** Dans **Machine Learning Studio**, sélectionnez Étiquetage des données sur le côté gauche pour rechercher votre projet.
+
+- **A4-2.7.2** Sélectionnez le lien du nom du projet.
+
+Le tableau de bord affiche la progression de votre projet.
+
+- **A4-2.7.3** En haut de la page, sélectionnez **Données**.
+
+- **A4-2.7.4** Sur le côté gauche, sélectionnez **Examiner les étiquettes** pour afficher vos images balisées.
+
+- **A4-2.7.5** Lorsque vous n'êtes pas d'accord avec une étiquette, sélectionnez l'image, puis Rejeter en bas de la page. Les balises sont supprimées et l'image est replacée dans la file d'attente des images sans étiquette.
+
+### 2.8. Exporter les annotations en jeu de données Azure Machine Learning
+
+Les formats proposés comprennent les valeurs séparées par des virgules (Comma-Separated Values, CSV) et le format d’annotations Common Objects in Context (COCO).
+
+Vous pouvez exporter les données d'étiquette à tout moment. Il arrive souvent que les utilisateurs exportent plusieurs fois et entraînent des modèles différents, au lieu d'attendre que toutes les images soient étiquetées.
+
+Vous pouvez exporter les étiquettes d'image au format CSV, COCO ou en tant que jeu de données Azure Machine Learning. Le format du jeu de données permet de l'utiliser facilement pour l'entraînement dans Azure Machine Learning.
+
+- **A4-2.8.1** Dans **Machine Learning Studio**, sélectionnez Étiquetage des données sur le côté gauche pour rechercher votre projet.
+
+- **A4-2.8.2** Sélectionnez le lien du nom du projet.
+
+- **A4-2.8.3** Sélectionnez **Exporter** et choisissez **Azure ML dataset**.
+
+L'état de l'exportation s'affiche juste en dessous du bouton **Exporter**.
+
+- **A4-2.8.4** Une fois que les étiquettes sont correctement exportées, sélectionnez **Données** sur le côté gauche pour afficher les résultats.
+
+## 3. Classer les images et intégrer Python
+
+### 3.1. Distinguer les transformations d’entraînement et d’inférence
+
+- **A4-3.1.1** Connectez-vous à Azure Machine Learning Studio.
+
+Ce pipeline utilise **Animal Images Dataset**. Vous pouvez l’exécuter même si l’accès au dossier DogsCats ou l’export des annotations manque.
+
+- **A4-3.1.2** Créez **Image classification** et ajoutez **Animal Images Dataset** depuis **Composant → Sample data**. Construisez le graphe ci-dessous. Conservez les réglages par défaut de DenseNet, des deux fractionnements et de l’entraînement.
+
+![Entraînement et évaluation du classifieur d’images](Images/Atelier04/classification.png)
+
+- **A4-3.1.3** Sur le premier **Apply Image Transformation**, réglez **Mode** sur **For training**. Raccordez-le au port d’images d’entraînement de **Train PyTorch Model**.
+
+- **A4-3.1.4** Réglez **For inference** sur les deux autres transformations. Reliez la branche de validation au port de validation de **Train PyTorch Model** et la branche de test à l’entrée **Dataset** de **Score Image Model**.
+
+- **A4-3.1.5** Soumettez l’exécution sur `azuml<id>clu1` avec **Configurer & soumettre → Vérifier + envoyer → Envoyer**.
+
+- **A4-3.1.6** Comparez les données de sortie des étapes directement dans le concepteur.
+
+- **A4-3.1.7** Dans les informations de sorties du module **Evaluate Model**, affichez le fichier **left_port_confusion_matrix\_\<...\>.png** dans la partie **Autres sorties** de l'onglet **Sorties + Journaux**.
+
+![Matrice de confusion obtenue après classification des images](Images/Atelier04/confusion.png)
+
+### 3.2. Publier le service de classification et le tester avec une image
+
+- **A4-3.2.1** Depuis le travail **Image classification** terminé, choisissez **Afficher plus de commandes → Créer un pipeline d’inférence → Pipeline d’inférence en temps réel**. Nommez le brouillon **Image classification - WebService**.
+
+- **A4-3.2.2** Supprimez **Evaluate Model**. Conservez la transformation préenregistrée, la liaison de **Web Service Input** au port image d’**Apply Image Transformation** et celle de **Score Image Model** à **Web Service Output**.
+
+- **A4-3.2.3** Validez puis soumettez le brouillon sur `azuml<id>clu1`. Ouvrez la tâche terminée et vérifiez la sortie **Scored dataset**.
+
+- **A4-3.2.4** Depuis la tâche terminée, choisissez **Afficher plus de commandes → Déployer**. Nommez le service **azuml\<id\>endpoint3** et sélectionnez **AksCompute → azuml\<id\>aks2**. Ouvrez **Détails du déploiement** depuis la notification si nécessaire. Attendez l’état **Healthy** et actualisez la fiche si Studio signale un dépassement de délai.
+
+- **A4-3.2.5** Si le laboratoire fournit une adresse HTTPS (Hypertext Transfer Protocol Secure), relevez dans le schéma du service le nom de l’entrée, les champs où placer l’image et le nom de la sortie. L’onglet **Test** du Studio ne permet pas de lancer l’appel v1. Utilisez la méthode PowerShell d’[A1-3.4](Atelier01_Interface.md#34-tester-la-prédiction-depuis-windows-powershell) et adaptez le corps de la requête au schéma du service. Si le schéma demande du Base64, encodez localement une photo d’exercice autorisée avec la commande ci-dessous. Si seule une adresse HTTP est disponible, contrôlez **Scored dataset** dans Designer et reportez l’appel authentifié.
+
+```powershell
+$imageBase64 = [Convert]::ToBase64String([IO.File]::ReadAllBytes((Resolve-Path -LiteralPath 'chat.jpg').Path))
+```
+
+### 3.3. Cloner le pipeline ozone et examiner les composants Python
+
+- **A4-3.3.1** Clonez le brouillon **Pipeline Ozone** de l’atelier 1 sous le nom **azuml\<id\>pipeline-ozone-python**.
+
+- **A4-3.3.2** Remplacez **Linear Regression** par **Create Python Model** et collez le script ci-dessous. Reliez le modèle à **Train Model**, avec **MaxO3** comme cible, puis conservez le lot de test sur **Score Model**. Remplacez **Evaluate Model** par **Execute Python Script** et reliez **Score Model** à son entrée **Dataset1**.
+
+![Insertion des deux composants Python dans le pipeline ozone](Images/Atelier04/python-ozone.png)
+
+```python
+import pandas as pd
+from sklearn.linear_model import LinearRegression
+
+
+class AzureMLModel:
+    def __init__(self):
+        self.model = LinearRegression()
+        self.features = []
+
+    def train(self, df_train, df_label):
+        self.features = list(df_train.columns)
+        self.model.fit(df_train[self.features], df_label.to_numpy().ravel())
+
+    def predict(self, df):
+        values = self.model.predict(df[self.features])
+        return pd.DataFrame({"Scored Labels": values}, index=df.index)
+```
+
+- **A4-3.3.3** Gardez le script par défaut dans **Execute Python Script** pour transmettre le tableau. Comparez les interfaces `train` et `predict` de **Create Python Model** avec `azureml_main`, qui reçoit et renvoie des tableaux dans **Execute Python Script**.
+
+- **A4-3.3.4** Exécutez le pipeline.
+
+- **A4-3.3.5** Dans **Sorties + journaux**, repérez le modèle produit par **Create Python Model** et vérifiez **Scored Labels** dans la sortie d’**Execute Python Script**.
+
+Pour aller plus loin, vous pouvez suivre l'exemple suivant :
+
+<https://learn.microsoft.com/fr-fr/azure/machine-learning/component-reference/create-python-model?view=azureml-api-2>
+
+## Vérification finale
+
+Retrouvez les deux courbes de comparaison, la matrice de confusion et la sortie Python. Si le jeton de lecture était disponible, vérifiez aussi les étiquettes exportées. Si les classes semblent inversées, vérifiez la colonne cible et le branchement des ports. Pour approfondir, examinez les erreurs qui persistent après optimisation.
+
+**Fin de séance**
+
+Arrêtez les calculs individuels inutilisés. Conservez les ressources nécessaires aux ateliers suivants. La suppression des ressources est facultative et irréversible. Limitez-la à vos propres ressources de laboratoire après le dernier exercice.

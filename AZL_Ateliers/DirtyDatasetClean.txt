@@ -1,0 +1,5 @@
+Suppression de la colonne Var6 (Valeurs non normalisée)
+Var1 contient une valeur manquante (Ligne 6)
+Var2 contient une valeur aberrante (Ligne 9)
+Ligne 4 et Ligne 8 sont des doublons (Hors colonne Var6 mais qui sera supprimé)
+Var5 est déséquilibrée (Beaucoup plus de 0 que de 1)

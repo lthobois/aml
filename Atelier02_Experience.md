@@ -1,0 +1,218 @@
+# Atelier 2 — Créer une expérience de préparation des données
+
+**Résultat attendu**
+
+Préparez des données bruitées avant l’entraînement. Vous produirez un pipeline dont les sorties permettent de contrôler chaque correction, puis deux partitions de données.
+
+**Préparation**
+
+Les données locales sont dans le dossier `Atelier/AZL_Ateliers` du kit AZL.
+
+L’espace de travail de l’atelier 1, les droits de création de calcul et les fichiers `DirtyDataset.csv` et `DirtyDatasetClean.txt`. Ouvrez-les avec un éditeur de texte.
+
+Utilisez Azure Machine Learning (Azure ML), le service d’apprentissage automatique de Microsoft, avec le compte et les quotas du laboratoire. Les fichiers de données au format CSV (Comma-Separated Values) contiennent des champs séparés par des virgules. Les menus correspondent à l’environnement v1. Si un composant manque, examinez les exemples et les sorties décrites avant de poursuivre les étapes indépendantes.
+
+Remplacez `<id>` par votre numéro de participant à deux chiffres, par exemple `07` pour `azuml07ws`. Reprenez les noms et suffixes de votre espace de travail. Les objets internes sans numéro restent dans votre espace dédié.
+
+En cas de blocage, indiquez la référence en gras. Le préfixe `A2` identifie cet atelier. Les trois nombres qui suivent désignent le thème, l’action et la tâche.
+
+## 1. Préparer les données et le calcul
+
+### 1.1. Comparer DirtyDataset.csv au corrigé de nettoyage
+
+- **A2-1.1.1** À l’aide d'un tableur ou d'un éditeur de texte, analysez le fichier **DirtyDataset.csv** et identifiez les nettoyages devant être réalisés.
+
+- **A2-1.1.2** Pour vérifier votre analyse, ouvrez le fichier **DirtyDatasetClean.txt**.
+
+### 1.2. Créer le cluster de calcul clu1
+
+L’accès distant par terminal sécurisé (Secure Shell, SSH) reste désactivé.
+
+- **A2-1.2.1** Dans l'espace de travail **Azure Machine Learning Studio**, naviguez vers l'espace **Calcul**.
+
+- **A2-1.2.2** Dans l'onglet **Clusters de calcul**, cliquez sur le bouton **Nouveau** pour créer un nouveau cluster de machines virtuelles de traitement puis entrez les valeurs suivantes en laissant les propriétés non spécifiées par défaut :
+  - Localisation : **France Central**
+  - Niveau de la machine virtuelle : **Dédié**
+  - Type de machine virtuelle : **Processeur**
+  - Taille de machine virtuelle : **Sélectionner parmi toutes les options \\ Standard_D2_v3**
+  - Nom du calcul : **azuml\<id\>clu1**
+  - Nombre minimal de nœuds : **0**
+  - Nombre maximal de nœuds : **1**
+  - Secondes d'inactivités avant le scale down : **120**
+  - Activer l'accès SSH : **Désactiver**
+
+Pendant la création du cluster, préparez l’import des données.
+
+### 1.3. Importer DirtyDataset.csv dans dataset_dirty
+
+- **A2-1.3.1** Cliquez sur le bouton **Créer un jeu de données \\ Des fichiers locaux,** puis entrez les valeurs suivantes en laissant les propriétés non spécifiées par défaut :
+  - Nom : **dataset_dirty**
+  - Type de données : **Tabulaire**
+  - Sélectionner ou créer un magasin de données : **workspaceblobstore**
+  - Sélectionner les fichiers de votre jeu de données :
+    - Charger \\ Charger des fichiers : **DirtyDataset.csv**
+  - Format de fichier : **Délimité**
+  - Délimiteur : **Virgule**
+  - Codage : **UTF-8** (Unicode Transformation Format, codage sur 8 bits)
+  - En-têtes de colonne : **Tous les fichiers ont les mêmes en-têtes**
+  - Ignorer les lignes : **Aucun**
+
+- **A2-1.3.2** Dans la liste des jeux de données, cliquez sur **dataset_dirty**, puis sur l'onglet **Explorer** et vérifiez que le jeu de données est conforme aux attentes.
+
+## 2. Nettoyer les observations
+
+### 2.1. Déposer dataset_dirty dans le concepteur
+
+- **A2-2.1.1** Dans l'espace de travail **Azure Machine Learning Studio**, naviguez vers l'espace **Concepteur**.
+
+- **A2-2.1.2** Cliquer sur le bouton **+** pour créer une nouvelle expérience de Machine Learning
+
+- **A2-2.1.3** Dans la liste des modules à gauche, développez le groupe **Datasets**, puis glissez **dataset_dirty** dans la zone de travail.
+
+### 2.2. Conserver les cinq variables Var1 à Var5
+
+Le module **Select Columns in Dataset** sert à la suppression de variables. Il prend en entrée un Dataset puis, il supprime certaines colonnes de ce Dataset et retourne le reste des colonnes sous forme d'un autre Dataset.
+
+- **A2-2.2.1** Dans la liste des modules, recherchez le module **Select Columns in Dataset**, glissez-le dans la zone de travail et liez son entrée à la sortie du dataset **dataset_dirty**.
+
+- **A2-2.2.2** Dans le panneau des paramètres du module **Select Columns in Dataset**, configurez les paramètres suivants :
+  - Select columns : **Var1,Var2,Var3,Var4,Var5**
+
+### 2.3. Remplacer les valeurs manquantes par la moyenne et tester le calcul
+
+Le premier essai inclut volontairement une colonne déjà filtrée. Le journal permet de repérer cette incohérence.
+
+Le module **Clean Missing Data** sert à traiter les valeurs manquantes. Les valeurs manquantes peuvent être traitées de différentes façons. Par exemple, une valeur manquante d'une variable numérique peut être remplacée par la valeur moyenne ou par la valeur de la médiane de cette même variable.
+
+- **A2-2.3.1** Dans la liste des modules, recherchez le module **Clean Missing Data**, glissez-le dans la zone de travail et liez son entrée à la sortie du module **Select Columns in Dataset**.
+
+- **A2-2.3.2** Dans le panneau des paramètres du module **Clean Missing Data**, configurez les paramètres suivants :
+  - Column to be cleaned : **Var1,Var2,Var3,Var4,Var5,Var6**
+  - Minimum missing value ratio : **0.0**
+  - Maximum missing value ratio : **1.0**
+  - Cleaning mode : **Replace with mean**
+  - Generate missing value indicator column : **False**
+  - Cols with all missing values : **Remove**
+
+- **A2-2.3.3** Cliquez sur **Configurer & soumettre**. Soumettez une première tâche nommée **Nettoyage DirtyDataset - contrôle Var6** avec les réglages ci-dessous.
+  - Nom de la nouvelle expérience : **azuml\<id\>exec1**
+  - Continuer en cas d'échec de l'étape : **Coché**
+  - Sélectionner le type de calcul : **Cluster de calcul**
+  - Sélectionner Azure ML cluster de calcul : **azuml\<id\>clu1**
+
+- **A2-2.3.4** Attendez la fin du travail.
+
+- **A2-2.3.5** Ouvrez **Clean Missing Data** dans la tâche en échec. Cherchez `ColumnNotFound` et `Var6` dans **Vue d’ensemble** ou **Sorties + journaux → user_logs → std_log.txt**. Retirez **Var6**, écartée au filtrage, puis relancez sur **Var1** à **Var5** dans la même expérience.
+
+- **A2-2.3.6** Dans le panneau des paramètres du module **Clean Missing Data**, cliquez sur l'onglet **Sorties + journaux**, dans le groupe **Sorties de données**, cliquez sur l'icône **Aperçu des données** pour le **Cleaned dataset**
+
+### 2.4. Retirer les doublons avec Remove Duplicate Rows
+
+Le module **Remove Duplicate Rows** est dédié à la suppression des lignes répétées d'un Dataset. Avec ce module, la comparaison de deux lignes peut être réalisée en se basant uniquement sur un sous ensemble de variables. Deux lignes peuvent être considérées comme répétitives si elles ont les mêmes valeurs pour les variables sélectionnées pour la comparaison.
+
+- **A2-2.4.1** Dans la liste des modules, recherchez le module **Remove Duplicate Rows**, glissez-le dans la zone de travail et liez son entrée à la sortie de gauche (Cleaned dataset : DataFrameDirectory) du module **Clean Missing Data**.
+
+- **A2-2.4.2** Dans le panneau des paramètres du module **Remove Duplicate Rows**, configurez les paramètres suivants :
+  - Key column selection filter expression : **Var1,Var2,Var3,Var4,Var5**
+
+### 2.5. Plafonner Var2 à 20 et créer un indicateur
+
+Le module **Clip Values** sert à détecter les valeurs aberrantes des variables puis à les remplacer ou à les supprimer.
+
+- **A2-2.5.1** Ajoutez **Clip Values** et raccordez son entrée à l’unique sortie **Results dataset** de **Remove Duplicate Rows**.
+
+- **A2-2.5.2** Dans le panneau des paramètres du module **Clip values**, configurez les paramètres suivants :
+  - Set of thresholds : **ClipPeaks**
+  - Upper threshold : **Constant**
+  - Constant value for upper threshold : **20**
+  - Substitute value for peaks : **Threshold**
+  - Overwrite flag : **True**
+  - Add indicator columns : **True**
+  - List of columns : **Var2**
+
+### 2.6. Retirer la colonne indicatrice après le contrôle
+
+- **A2-2.6.1** Dans la liste des modules, recherchez le module **Select Columns in Dataset**, glissez-le dans la zone de travail et liez son entrée à la sortie du module **Clip values**.
+
+- **A2-2.6.2** Dans le panneau des paramètres du module **Select Columns in Dataset**, configurez les paramètres suivants :
+  - Select columns : **Var1,Var2,Var3,Var4,Var5**
+
+### 2.7. Convertir Var5 en booléen dans Edit Metadata
+
+Le module **Edit Metadata** permet de transformer les types de variables. Ce module reçoit en entrée un Dataset, il opère une transformation sur les types d'un sous-ensemble de colonnes sélectionnées au préalable parmi les colonnes du Dataset à l'entrée, et il retourne un nouveau Dataset. Ce nouveau Dataset contient toutes les colonnes du Dataset à l'entrée avec les types de certaines variables modifiés.
+
+- **A2-2.7.1** Dans la liste des modules, recherchez le module **Edit Metadata**, glissez-le dans la zone de travail et liez son entrée à la sortie du module **Select Columns in Dataset**.
+
+- **A2-2.7.2** Dans le panneau des paramètres du module **Edit Metadata**, configurez les paramètres suivants :
+  - Column : **Var5**
+  - Data type : **Boolean**
+  - Categorical : **Unchanged**
+  - Fields : **Unchanged**
+
+## 3. Transformer et fractionner les données
+
+### 3.1. Produire les statistiques avec Summarize Data
+
+Le module **Summarize Data** permet d'obtenir des mesures statistiques sur toutes les variables dans une même vue.
+
+- **A2-3.1.1** Dans la liste des modules, recherchez le module **Summarize Data**, glissez-le dans la zone de travail et liez son entrée à la sortie du module **Edit Metadata**.
+
+### 3.2. Normaliser Var1 à Var4 par centrage et réduction
+
+Le module **Normalize Data** permet de pallier aux problèmes d'échelles dans lesquelles les variables sont exprimées, une solution est de procéder à la normalisation de ces variables. Normaliser une variable revient à appliquer une transformation sur toutes les observations de cette variable, afin de les exprimer dans une échelle indépendante des unités de mesure.
+
+- **A2-3.2.1** Dans la liste des modules, recherchez le module **Normalize Data**, glissez-le dans la zone de travail et liez son entrée à la sortie du module **Edit Metadata**.
+
+- **A2-3.2.2** Dans le panneau des paramètres du module **Normalize Data**, configurez les paramètres suivants :
+  - Transformation method : **ZScore**
+  - Use 0 for constant columns when checked : **True**
+  - Columns to transform : **Var1,Var2,Var3,Var4**
+
+### 3.3. Rééquilibrer Var5 par suréchantillonnage synthétique
+
+La méthode SMOTE (Synthetic Minority Over-sampling Technique) génère des exemples de la classe minoritaire. Ici, vous observez son effet avant le fractionnement. Pour évaluer un vrai modèle, isolez d’abord le test et réservez le suréchantillonnage aux données d’entraînement.
+
+Le module **SMOTE** permet de pallier au problème de déséquilibre de certaines valeurs, il propose de générer des observations artificielles en utilisant les observations déjà existantes. Les nouvelles observations générées ne sont pas des simples réplications de celles déjà existantes.
+
+- **A2-3.3.1** Dans la liste des modules, recherchez le module **SMOTE**, glissez-le dans la zone de travail et liez son entrée à la sortie du module **Normalize Data**.
+
+- **A2-3.3.2** Dans le panneau des paramètres du module **SMOTE**, configurez les paramètres suivants :
+  - Label column : **Var5**
+  - SMOTE percentage : **100**
+  - Number of nearest neighbors : **1**
+  - Random seed : **0**
+
+### 3.4. Fractionner les lignes en deux lots de 80 % et 20 %
+
+Le module **Split Data** sert à diviser les données en deux Dataset. Une première partie est utilisée pour l'entraînement d'un modèle et une deuxième partie pour tester ce modèle.
+
+- **A2-3.4.1** Ajoutez **Split Data** et reliez-le directement à la sortie de **Normalize Data**. **SMOTE** reste une branche parallèle. Pour évaluer un modèle sur un test indépendant, fractionnez avant de suréchantillonner le seul lot d’entraînement.
+
+- **A2-3.4.2** Dans le panneau des paramètres du module **Split Data**, configurez les paramètres suivants :
+  - Splitting mode : **Split Rows**
+  - Fraction of rows in the first output dataset : **0.8**
+  - Randomized split : **True**
+  - Random seed : **0**
+  - Stratified split : **False**
+
+Voici le résultat de l'expérimentation à créer :
+
+![Chaîne de nettoyage et fractionnement des observations](Images/Atelier02/nettoyage.png)
+
+### 3.5. Exécuter le pipeline sur clu1 et comparer les sorties
+
+- **A2-3.5.1** Cliquez sur **Configurer & soumettre**. Sélectionnez l’expérience existante, nommez le travail **Nettoyage DirtyDataset** et choisissez **Vérifier + envoyer → Envoyer**.
+  - Expérience existante **azuml\<id\>exec1**
+  - Cluster de calcul **azuml\<id\>clu1**
+
+- **A2-3.5.2** Attendez la fin du travail.
+
+- **A2-3.5.3** Dans les sorties, vérifiez **11 lignes et 5 colonnes** pour **SMOTE**, puis **7 lignes et 2 lignes** pour les sorties gauche et droite de **Split Data**, chacune avec **5 colonnes**.
+
+## Vérification finale
+
+Comparez les effectifs et les colonnes avant et après chaque transformation. Var5 doit rester la cible et les deux sorties de **Split Data** doivent reconstituer le nombre de lignes reçu. Si une transformation échoue, examinez les types en entrée. Pour aller plus loin, comparez la distribution de Var2 avant et après écrêtage.
+
+**Fin de séance**
+
+Arrêtez les calculs individuels inutilisés. Conservez les ressources nécessaires aux ateliers suivants. La suppression des ressources est facultative et irréversible. Limitez-la à vos propres ressources de laboratoire après le dernier exercice.
