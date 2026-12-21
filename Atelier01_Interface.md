@@ -330,9 +330,6 @@ Ceci doit donner le pipeline suivant :
 # Adresse du service
 $adresse = Read-Host "Adresse HTTPS du service"
 $url = [uri] $adresse
-if (-not $url.IsAbsoluteUri -or $url.Scheme -ne "https") {
-    throw "Le service doit fournir une adresse HTTPS avant l’envoi de la clé."
-}
 $apiKey = (Get-Credential -UserName "AzureML" -Message "Clé primaire dans le champ du mot de passe").GetNetworkCredential().Password
 # Préparer le corps de la requête
 $requestBody = @"
