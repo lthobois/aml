@@ -8,6 +8,18 @@ Entraînez des modèles sur des classes déséquilibrées, comparez deux classif
 
 Les données locales sont dans le dossier `Atelier/AZL_Ateliers` du kit AZL.
 
+**Jeux de données de l’atelier**
+
+Une classification prédit une catégorie, par exemple « fraude » ou « transaction normale ». Une régression prédit une valeur numérique. Chaque jeu est présenté en détail à sa première utilisation.
+
+| Jeu | Question posée | Type de problème | Utilisé en |
+| --- | --- | --- | --- |
+| `creditcard.csv` | Une transaction par carte est-elle frauduleuse ? | Classification binaire très déséquilibrée | 1.1 |
+| `carddata.csv` | Un homme suivi pendant sept ans développe-t-il une maladie coronarienne ? | Classification binaire | 1.2 à 1.4 |
+| Photos du dossier `MultiClass - DogsCats` | Quelle étiquette attribuer à chaque photo : chat, chien ou incertain ? | Étiquetage manuel d’images | Thématique 2 |
+| **Animal Images Dataset** | Quel animal figure sur une photo ? | Classification d’images à plusieurs classes | 3.1 et 3.2 |
+| `dataset_ozone` (atelier 1) | Quel sera le pic d’ozone d’une journée ? | Régression | 3.3 |
+
 Les fichiers `creditcard.csv` et `carddata.csv`, le brouillon **Pipeline Ozone**, un accès temporaire en lecture aux images du laboratoire et le cluster d’inférence de l’atelier 3. Utilisez uniquement des données d’exercice. L’exemple médical sert à comparer des algorithmes.
 
 Utilisez Azure Machine Learning (Azure ML), le service d’apprentissage automatique de Microsoft, avec le compte et les quotas du laboratoire. Les fichiers de données au format CSV (Comma-Separated Values) contiennent des champs séparés par des virgules. Les menus correspondent à l’environnement v1. Si un composant manque, examinez les exemples et les sorties décrites avant de poursuivre les étapes indépendantes.
@@ -42,6 +54,17 @@ Ce jeu de données est défini par 28 variables anonymes qui sont les résultats
 - Time : représente le temps en secondes passé depuis la première transaction du Dataset.
 - Amount : indique la somme d'argent concernée par la transaction.
 - Class : c'est la variable binaire à expliquer. Elle indique si la transaction est frauduleuse ou pas. Elle vaut 0 si la transaction est normale, sinon elle vaut 1 si la transaction est frauduleuse.
+
+**Jeu de données — creditcard.csv**
+
+- **Origine** : transactions réalisées par des porteurs de cartes européens sur deux jours de septembre 2013, publiées pour la recherche par l’Université libre de Bruxelles sur Kaggle, une plateforme de compétitions en science des données.
+- **Une ligne** : une transaction par carte de crédit.
+- **Question posée** : peut-on repérer automatiquement les transactions frauduleuses, pour les bloquer ou les faire vérifier avant qu’elles ne coûtent à la banque et au porteur ?
+- **Cible** : **Class**, qui vaut 1 pour une fraude et 0 pour une transaction normale. Les 492 fraudes représentent 0,17 % des 284 807 transactions.
+- **Type de problème** : classification binaire très déséquilibrée. La classe recherchée est rarissime, comme dans la plupart des problèmes de détection d’anomalies.
+- **Pourquoi des variables anonymes** : **V1** à **V28** sont issues de l’ACP décrite ci-dessus. Elles protègent la confidentialité des porteurs. Leur sens métier est donc inconnu, mais elles restent exploitables par un modèle.
+- **Variable écartée** : **Time** mesure seulement l’écart avec la première transaction du fichier. Elle n’a pas de sens pour une transaction future.
+- **Ce que vous observerez** : la part des fraudes réellement détectées, appelée rappel, et le nombre de fausses alertes. Le pourcentage global de bonnes réponses ne suffit pas, comme l’explique la fin de cette action.
 
 Voici les étapes en détail pour la réalisation de cette expérience Azure ML pour la détection des transactions frauduleuses de cartes de crédit :
 
@@ -88,6 +111,17 @@ Un modèle qui classe systématiquement chaque transaction comme normale obtient
 Dans **Evaluate Model**, partez du seuil `0.5` et vérifiez la matrice de confusion. Si le rappel vaut zéro, aucune fraude n’a été détectée. Dans ce cas, une précision affichée à 1 peut coïncider avec zéro prédiction positive. Déplacez le seuil puis observez comment le nombre de fraudes détectées et celui des fausses alertes évoluent.
 
 ### 1.2. Identifier les variables de carddata.csv
+
+**Jeu de données — carddata.csv**
+
+- **Origine** : étude épidémiologique d’Evans County, en Géorgie (États-Unis). Elle a suivi 609 hommes pendant sept ans et sert d’exemple classique pour enseigner la prédiction d’un risque médical. Il s’agit ici de données d’exercice, sans usage médical.
+- **Une ligne** : un homme, décrit par ses mesures au début du suivi.
+- **Question posée** : peut-on prédire, à partir de l’âge, du cholestérol, de la tension, du tabac et de l’électrocardiogramme, qui développera une maladie coronarienne pendant le suivi ?
+- **Cible** : **chd**, abréviation de *coronary heart disease* (maladie coronarienne). Elle vaut 1 si la maladie est survenue et 0 sinon. On compte 71 malades, soit 12 % des hommes suivis.
+- **Type de problème** : classification binaire déséquilibrée.
+- **Variables écartées** : **id** identifie un homme sans valeur prédictive. L’exercice écarte aussi **smk**.
+- **Point d’attention** : **ch** et **cc** combinent d’autres colonnes : catécholamine et forte pression pour **ch**, catécholamine et cholestérol pour **cc**. Elles répètent une partie de l’information déjà présente.
+- **Ce que vous observerez** : deux algorithmes entraînés et testés sur les mêmes lignes, puis comparés dans le même **Evaluate Model**. Avec 12 % de malades, la capacité à repérer les malades compte davantage que le pourcentage global de bonnes réponses.
 
 - **A4-1.2.1** Ouvrez **carddata.csv** et repérez la cible **chd** dans les douze variables décrites ci-dessous. Identifiez les deux valeurs qui indiquent la présence ou l’absence de la maladie.
 
@@ -168,7 +202,6 @@ Nous allons donc tester l'utilisation du module **Tune Model Hyperparameters**.
 
 - **A4-1.4.3** Conservez `dataset_carddata`, son filtre, **Split Data** et la branche SVM de référence. Remplacez la branche neuronale par **Two-Class Support Vector Machine → Tune Model Hyperparameters → Score Model**. Fournissez le lot d’apprentissage au réglage, reliez la sortie **Trained best model** au port modèle de **Score Model**, puis utilisez le même lot de test que pour la référence. Raccordez cette nouvelle prédiction au port droit d’**Evaluate Model**.
 
-
 - **A4-1.4.4** Dans **Tune Model Hyperparameters**, sélectionnez la colonne cible **chd** par nom. Si le sélecteur n’accepte que l’index, utilisez **1** avec l’ordre des colonnes obtenu après exclusion de **id** et **smk**.
 
 - **A4-1.4.5** Observez les paramètres du module **Tune Model Hyperparameters** sans les modifier.
@@ -180,6 +213,15 @@ Nous allons donc tester l'utilisation du module **Tune Model Hyperparameters**.
 ## 2. Étiqueter les photos de chiens et de chats
 
 ### 2.1. Ouvrir les ressources de données du studio
+
+**Données — photos du dossier MultiClass - DogsCats**
+
+- **Origine** : 200 photos de chiens et de chats, stockées dans un conteneur public d’exemples de Microsoft. Le laboratoire en fournit l’accès en lecture.
+- **Une donnée** : un fichier image, sans aucune étiquette.
+- **Question posée** : quelle étiquette donner à chaque photo : **Cat**, **Dog** ou **Uncertain** pour une image ambiguë ? Un modèle de classification apprend à partir d’exemples déjà étiquetés. Cette thématique produit ces étiquettes, appelées vérité de terrain.
+- **Type de problème** : étiquetage manuel, préalable à une classification d’images à plusieurs classes. Aucun modèle n’est entraîné dans cette thématique.
+- **Point d’attention** : la qualité des étiquettes conditionne celle du futur modèle. Une erreur d’étiquetage devient une erreur apprise : la revue des annotations sert à la corriger.
+- **Ce que vous obtiendrez** : un jeu d’images étiquetées, exporté comme jeu de données Azure Machine Learning et prêt pour un entraînement.
 
 - **A4-2.1.1** Connectez-vous à votre espace de travail **Azure Machine Learning Studio**.
 
@@ -318,6 +360,16 @@ L'état de l'exportation s'affiche juste en dessous du bouton **Exporter**.
 
 - **A4-3.1.1** Connectez-vous à Azure Machine Learning Studio.
 
+**Jeu de données — Animal Images Dataset**
+
+- **Origine** : jeu d’exemple fourni avec le concepteur, dans la catégorie **Sample data** de la bibliothèque. Les photos d’animaux y sont déjà rangées par classe.
+- **Une donnée** : une photo et l’animal qu’elle représente.
+- **Question posée** : un modèle peut-il apprendre à reconnaître automatiquement l’animal présent sur une photo ?
+- **Type de problème** : classification d’images à plusieurs classes. Le modèle **DenseNet** est un réseau de neurones conçu pour l’analyse d’images.
+- **Découpage** : les deux **Split Data** produisent trois lots. Le lot d’entraînement sert à apprendre, le lot de validation à suivre l’apprentissage et le lot de test à mesurer la qualité finale sur des photos jamais vues.
+- **Point d’attention** : les images sont transformées avant d’entrer dans le modèle. Les transformations diffèrent entre l’entraînement et l’inférence, d’où les deux modes d’**Apply Image Transformation**.
+- **Ce que vous observerez** : la matrice de confusion montre, pour chaque classe réelle, la classe prédite. Elle révèle les animaux que le modèle confond. Les classes du jeu figurent sur ses axes.
+
 Ce pipeline utilise **Animal Images Dataset**. Vous pouvez l’exécuter même si l’accès au dossier DogsCats ou l’export des annotations manque.
 
 - **A4-3.1.2** Créez un nouveau pipeline nommé **Image classification** et ajoutez **Animal Images Dataset** depuis **Composant → Sample data** : dans l’onglet **Composant**, développez la catégorie **Sample data** ou saisissez `Animal` dans le champ de recherche. Construisez le graphe ci-dessous. Conservez les réglages par défaut de DenseNet, des deux fractionnements et de l’entraînement.
@@ -354,6 +406,8 @@ $imageBase64 = [Convert]::ToBase64String([IO.File]::ReadAllBytes((Resolve-Path -
 
 ### 3.3. Cloner le pipeline ozone et examiner les composants Python
 
+Ce pipeline reprend `dataset_ozone` et la question de l’atelier 1 : prévoir **MaxO3**, le pic d’ozone d’une journée d’été, à partir de la météo du jour et du pic de la veille. Les données, le fractionnement et la question ne changent pas. Seule la façon d’écrire le modèle change : il est codé en Python avec scikit-learn, bibliothèque Python d’apprentissage automatique, au lieu d’un composant prédéfini. La prédiction obtenue reste donc comparable à celle de l’atelier 1.
+
 - **A4-3.3.1** Clonez le brouillon **Pipeline Ozone** de l’atelier 1 sous le nom **azuml\<id\>pipeline-ozone-python**. Ouvrez-le par **Concepteur → Brouillons de pipeline**, utilisez **Cloner**, puis renommez la copie avec le bouton **Modifier** avant de la modifier.
 
 - **A4-3.3.2** Remplacez **Linear Regression** par **Create Python Model** et collez le script ci-dessous. Reliez le modèle à **Train Model**, avec **MaxO3** comme cible, puis conservez le lot de test sur **Score Model**. Remplacez **Evaluate Model** par **Execute Python Script** et reliez **Score Model** à son entrée **Dataset1**. Pour remplacer un module, sélectionnez-le, appuyez sur **Suppr**, ajoutez le nouveau module puis refaites les liaisons. Le script se colle dans la zone de code du panneau des paramètres de **Create Python Model**.
@@ -363,7 +417,6 @@ $imageBase64 = [Convert]::ToBase64String([IO.File]::ReadAllBytes((Resolve-Path -
 ```python
 import pandas as pd
 from sklearn.linear_model import LinearRegression
-
 
 class AzureMLModel:
     def __init__(self):

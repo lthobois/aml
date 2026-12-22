@@ -8,6 +8,15 @@ Testez un script sur une instance puis suivez une exécution distante. Vous retr
 
 L’instance `azuml<id>vm1`, le cluster `azuml<id>clu1` et un environnement compatible avec le kit de développement logiciel (Software Development Kit, SDK) Azure Machine Learning pour Python v1, PyTorch et torchvision. L’exemple Conda de cet atelier cible Python 3.8.10 avec PyTorch 2.4.1 et torchvision 0.19.1. Le carnet de démarrage utilise le noyau **Python 3.10 - AzureML** sur l’instance. Prévoyez l’accès au jeu d’images du Canadian Institute for Advanced Research (CIFAR-10), réparti en dix classes.
 
+**Jeux de données de l’atelier**
+
+Les deux jeux sont téléchargés par le code : aucun fichier n’est à importer. Une classification d’images prédit la catégorie d’une image parmi une liste fixée. Chaque jeu est présenté en détail à sa première utilisation.
+
+| Jeu | Question posée | Type de problème | Utilisé en |
+| --- | --- | --- | --- |
+| CIFAR-10 | Quel objet figure sur une petite image en couleur ? | Classification d’images à dix classes | Thématique 2 |
+| MNIST (Modified National Institute of Standards and Technology) | Quel chiffre a été écrit à la main ? | Classification d’images à dix classes | Thématique 3 |
+
 Utilisez Azure Machine Learning (Azure ML), le service d’apprentissage automatique de Microsoft, avec le compte et les quotas du laboratoire. Les menus correspondent à l’environnement v1. Si un composant manque, examinez les exemples et les sorties décrites avant de poursuivre les étapes indépendantes.
 
 Remplacez `<id>` par votre numéro de participant à deux chiffres, par exemple `07` pour `azuml07ws`. Reprenez les noms et suffixes de votre espace de travail. Les objets internes sans numéro restent dans votre espace dédié.
@@ -133,6 +142,17 @@ class Net(nn.Module):
 - **A5-2.1.3** Dans la barre d'outils, sélectionnez **Enregistrer pour enregistrer le fichier**. Fermez l'onglet si vous le souhaitez.
 
 ### 2.2. Écrire la boucle d’entraînement dans src/train.py
+
+**Jeu de données — CIFAR-10**
+
+- **Origine** : jeu de référence en vision par ordinateur, publié avec le soutien du Canadian Institute for Advanced Research (CIFAR). Il compte 60 000 images en couleur de 32 × 32 pixels, dont 50 000 pour l’entraînement et 10 000 pour le test. Le script utilise les 50 000 images d’entraînement.
+- **Une donnée** : une petite image et sa classe.
+- **Les dix classes** : avion, automobile, oiseau, chat, cerf, chien, grenouille, cheval, bateau et camion, avec 6 000 images chacune.
+- **Question posée** : un réseau de neurones convolutif, spécialisé dans l’analyse d’images, peut-il apprendre à reconnaître l’objet principal d’une image ?
+- **Type de problème** : classification d’images à dix classes.
+- **Objectif réel de la thématique** : la qualité du modèle n’est pas évaluée ici. L’enjeu est d’exécuter un entraînement sur un calcul distant et d’en suivre la progression dans les journaux.
+- **Ce que vous observerez** : la perte mesure l’erreur du modèle sur les images vues. Elle doit diminuer au fil de l’entraînement. Le script traite les images par lots de 4, soit 12 500 lots par époque. Une époque correspond à un passage complet sur les images. Le script affiche la perte moyenne tous les 2 000 lots : 6 lignes par époque, 12 au total.
+- **Point d’attention** : le téléchargement représente environ 170 Mo. Il a lieu à chaque exécution sur un calcul qui ne l’a pas encore en cache.
 
 Préparez le script d’entraînement sous **src**. Il télécharge les images CIFAR-10 avec `torchvision.datasets` et entraîne le réseau pendant deux époques par descente de gradient stochastique (Stochastic Gradient Descent, SGD), avec une perte d’entropie croisée.
 
@@ -263,6 +283,15 @@ Suivez l’état du travail dans le studio. La première exécution inclut la co
 ## 3. Explorer un notebook de classification
 
 ### 3.1. Cloner les exemples du kit v1 et exécuter le carnet de démarrage
+
+**Jeu de données — MNIST**
+
+- **Origine** : base de chiffres manuscrits issue des archives du National Institute of Standards and Technology des États-Unis, d’où son nom Modified National Institute of Standards and Technology (MNIST). Elle compte 70 000 images en niveaux de gris de 28 × 28 pixels, dont 60 000 pour l’entraînement et 10 000 pour le test. Le carnet la télécharge depuis le catalogue de données ouvertes d’Azure.
+- **Une donnée** : l’image d’un chiffre de 0 à 9 et le chiffre qu’elle représente.
+- **Question posée** : un modèle peut-il reconnaître le chiffre écrit sur une image ? C’est le principe de la lecture automatique des codes postaux ou des montants de chèques.
+- **Type de problème** : classification d’images à dix classes, une par chiffre.
+- **Modèle utilisé** : le carnet traite chaque image comme une liste de 784 valeurs de pixels (28 × 28) et entraîne un modèle de régression logistique de scikit-learn, bibliothèque Python d’apprentissage automatique. MLflow, outil libre de suivi des expériences, enregistre les mesures et le modèle.
+- **Ce que vous observerez** : un échantillon d’images avec leur étiquette, la part d’images correctement reconnues sur le lot de test, puis le modèle inscrit dans **Modèles**.
 
 - **A5-3.1.1** Sélectionnez l'espace de travail que vous avez créé.
 

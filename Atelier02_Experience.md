@@ -8,6 +8,14 @@ Préparez des données bruitées avant l’entraînement. Vous produirez un pipe
 
 Les données locales sont dans le dossier `Atelier/AZL_Ateliers` du kit AZL.
 
+**Jeu de données de l’atelier**
+
+Cet atelier ne cherche pas encore à prédire : il prépare des données avant tout entraînement. Le jeu est présenté en détail avant son analyse.
+
+| Jeu | Question posée | Type de problème | Utilisé en |
+| --- | --- | --- | --- |
+| `DirtyDataset.csv` | Quels défauts de qualité faut-il corriger avant d’entraîner un modèle ? | Préparation des données, avec une classe binaire Var5 | Thématiques 1 à 3 |
+
 L’espace de travail de l’atelier 1, les droits de création de calcul et les fichiers `DirtyDataset.csv` et `DirtyDatasetClean.txt`. Ouvrez-les avec un éditeur de texte.
 
 Utilisez Azure Machine Learning (Azure ML), le service d’apprentissage automatique de Microsoft, avec le compte et les quotas du laboratoire. Les fichiers de données au format CSV (Comma-Separated Values) contiennent des champs séparés par des virgules. Les menus correspondent à l’environnement v1. Si un composant manque, examinez les exemples et les sorties décrites avant de poursuivre les étapes indépendantes.
@@ -31,6 +39,15 @@ La rubrique « Se repérer dans les interfaces Azure » de l’[atelier 1](Ateli
 ## 1. Préparer les données et le calcul
 
 ### 1.1. Comparer DirtyDataset.csv au corrigé de nettoyage
+
+**Jeu de données — DirtyDataset.csv**
+
+- **Origine** : petit fichier artificiel construit pour l’exercice. Il compte 9 lignes et 6 colonnes nommées **Var1** à **Var6**, sans signification métier.
+- **Une ligne** : une observation fictive. **Var1** à **Var4** sont numériques. **Var5** vaut 0 ou 1 et joue le rôle de classe à prédire dans un futur modèle. **Var6** contient du texte libre.
+- **Question posée** : quels défauts empêcheraient un modèle d’apprendre correctement ? Les données réelles contiennent presque toujours des colonnes inexploitables, des valeurs manquantes, des valeurs aberrantes, des lignes en double et des classes mal représentées. Ce fichier réunit un exemple de chacun de ces défauts.
+- **Pourquoi le traiter** : un modèle apprend aussi les erreurs de ses données. Un défaut non traité fait échouer un composant ou fausse les résultats sans message d’erreur.
+- **Ce que vous observerez** : chaque défaut est corrigé par un composant dédié du concepteur. Vous comparerez les aperçus avant et après chaque composant : nombre de lignes, nombre de colonnes et valeurs modifiées.
+- **Corrigé** : `DirtyDatasetClean.txt` liste les défauts présents. Ouvrez-le seulement après votre propre analyse.
 
 - **A2-1.1.1** À l’aide d'un tableur ou d'un éditeur de texte, analysez le fichier **DirtyDataset.csv** et identifiez les nettoyages devant être réalisés. Sous Windows, le Bloc-notes affiche le contenu brut : faites un clic droit sur le fichier, puis **Ouvrir avec → Bloc-notes**. Deux virgules consécutives signalent une valeur manquante. Un tableur peut reformater certaines valeurs à l’ouverture.
 

@@ -8,6 +8,17 @@ Comparez plusieurs familles sur des problèmes distincts. Vous obtiendrez des pr
 
 Les données locales sont dans le dossier `Atelier/AZL_Ateliers` du kit AZL.
 
+**Jeux de données de l’atelier**
+
+Une régression prédit une valeur numérique. Une classification prédit une catégorie, par exemple « survivant » ou « non survivant ». Un regroupement (clustering) forme des groupes d’observations proches sans réponse connue à l’avance. Chaque jeu est présenté en détail à sa première utilisation.
+
+| Jeu | Question posée | Type de problème | Utilisé en |
+| --- | --- | --- | --- |
+| `dataset_ozone` (atelier 1) | Quel sera le pic d’ozone d’une journée ? | Régression | Thématiques 1, 3 et 4 |
+| `Titanic.csv` | Un passager a-t-il survécu au naufrage ? | Classification binaire | Thématique 2 |
+| `Spambase.csv` | Un courriel est-il indésirable ? | Classification binaire | Thématique 2 |
+| `kmeans.csv` | Quels points forment des groupes ? | Regroupement | Thématique 3 |
+
 Le jeu `dataset_ozone`, le brouillon **Pipeline Ozone**, l’expérience `azuml<id>expozone`, le cluster `azuml<id>clu1` et les fichiers `Titanic.csv`, `Spambase.csv` et `kmeans.csv`. Il faut pouvoir déployer sur le calcul du laboratoire.
 
 Utilisez Azure Machine Learning (Azure ML), le service d’apprentissage automatique de Microsoft, avec le compte et les quotas du laboratoire. Les fichiers de données au format CSV (Comma-Separated Values) contiennent des champs séparés par des virgules. Les menus correspondent à l’environnement v1. Si un composant manque, examinez les exemples et les sorties décrites avant de poursuivre les étapes indépendantes.
@@ -32,6 +43,14 @@ La rubrique « Se repérer dans les interfaces Azure » de l’[atelier 1](Ateli
 ## 1. Lancer les régressions automatisées
 
 ### 1.1. Prédire MaxO3 en minimisant la racine de l’erreur quadratique moyenne normalisée
+
+**Jeu de données — dataset_ozone (rappel de l’atelier 1)**
+
+- **Une ligne** : une journée de l’été 2001. Il y a 112 lignes.
+- **Question posée** : prévoir **MaxO3**, le pic d’ozone de la journée en microgrammes par mètre cube, à partir des températures, de la nébulosité et du vent du jour, ainsi que du pic de la veille **MaxO3v**.
+- **Type de problème** : régression.
+- **Ce qui change** : à l’atelier 1, vous avez choisi vous-même l’algorithme. Ici, le ML automatisé essaie de nombreux algorithmes et réglages, puis les classe selon une métrique choisie. Les deux essais montrent que le choix de la métrique change le classement.
+- **Point d’attention** : `dataset_ozone` contient encore la colonne **Date**, retirée à l’atelier 1 par un composant du pipeline. Le ML automatisé peut donc s’en servir. La thématique 4 vérifie si la date influence la prévision.
 
 - **A3-1.1.1** Dans le menu de gauche d’**Azure Machine Learning Studio**, cliquez sur **ML automatisé**.
 
@@ -90,7 +109,20 @@ Le second essai exclut notamment les k plus proches voisins (K-Nearest Neighbors
 
 - **A3-2.1.1** Dans le menu de gauche, cliquez sur **Données**.
 
-Nous allons utiliser le fichier source **Titanic.csv**, ses variables sont définies comme suit :
+**Jeu de données — Titanic.csv**
+
+- **Origine** : liste des passagers du paquebot Titanic, qui a fait naufrage en avril 1912. Ce fichier est la partie d’entraînement du concours d’initiation de Kaggle, une plateforme de compétitions en science des données. Il compte 891 passagers et 12 colonnes.
+- **Une ligne** : un passager.
+- **Question posée** : peut-on prédire la survie d’un passager à partir de sa classe, de son sexe, de son âge, de sa famille à bord et du prix de son billet ? La priorité donnée aux femmes et aux enfants lors de l’évacuation, et l’accès aux canots selon la classe, rendent ces informations utiles.
+- **Cible** : **Survived**, qui vaut 1 si le passager a survécu et 0 sinon. On compte 342 survivants, soit 38 % des passagers.
+- **Type de problème** : classification binaire, car la cible ne prend que deux valeurs.
+- **Variables écartées** : **PassengerId**, **Name** et **Ticket** identifient un passager sans apporter d’information généralisable. **Cabin** est vide pour 687 passagers. **Embarked** n’est pas retenue dans cet exercice.
+- **Points d’attention** :
+  - **Age** manque pour 177 passagers : ces valeurs seront remplacées par la médiane.
+  - **Sex** contient du texte : elle sera déclarée catégorielle.
+- **Ce que vous observerez** : dans **Evaluate Model**, la part de passagers correctement classés et la matrice de confusion, qui croise classes réelles et classes prédites. Un modèle qui répondrait toujours « non survivant » aurait raison pour 62 % des passagers : un modèle utile doit faire mieux.
+
+Les colonnes du fichier sont définies comme suit :
 
 - **PassengerId**: Identifiant unique pour chaque passager.
 - **Survived**: Indique si le passager a survécu (1) ou non (0).
@@ -188,12 +220,19 @@ Les autres paramètres sont les mêmes que pour l'algorithme **Linear Regression
 
 Comparez deux configurations d’une forêt aléatoire (**Random Forest**). Chaque forêt agrège les prédictions de plusieurs arbres de décision.
 
-Le jeu [Spambase de l’Université de Californie à Irvine](https://archive.ics.uci.edu/dataset/94/spambase) contient 4 601 courriels, dont 1 813 indésirables. Chaque ligne contient 58 variables.
+**Jeu de données — Spambase.csv**
 
-- Les 48 premières colonnes donnent les fréquences de mots en pourcentage de 0 à 100.
-- Les six suivantes donnent les fréquences de caractères en pourcentage de 0 à 100.
-- Les trois suivantes décrivent les suites de majuscules consécutives. Elles donnent leur longueur moyenne, la longueur maximale et le nombre total de lettres majuscules.
-- La dernière colonne vaut 1 pour un courriel indésirable et 0 pour les autres.
+- **Origine** : jeu public [Spambase de l’Université de Californie à Irvine](https://archive.ics.uci.edu/dataset/94/spambase). Il contient 4 601 courriels, dont 1 813 indésirables (spams), soit 39 %.
+- **Une ligne** : un courriel, résumé par 58 nombres. Le texte d’origine n’est pas fourni : seules des statistiques calculées sur ce texte sont disponibles.
+- **Question posée** : peut-on reconnaître automatiquement un courriel indésirable à partir de la fréquence de certains mots et caractères, et de l’usage des majuscules ?
+- **Contenu des colonnes** :
+  - Les 48 premières colonnes donnent les fréquences de mots en pourcentage de 0 à 100.
+  - Les six suivantes donnent les fréquences de caractères en pourcentage de 0 à 100.
+  - Les trois suivantes décrivent les suites de majuscules consécutives. Elles donnent leur longueur moyenne, la longueur maximale et le nombre total de lettres majuscules.
+  - La dernière colonne vaut 1 pour un courriel indésirable et 0 pour les autres.
+- **Cible** : la dernière colonne. Le fichier n’a pas de ligne d’en-tête : Azure ML nomme les colonnes **Column1** à **Column58**, et la cible devient **Column58**.
+- **Type de problème** : classification binaire.
+- **Ce que vous observerez** : l’effet du nombre et de la profondeur des arbres sur la qualité de détection, mesurée sur le même lot de test. Les deux erreurs n’ont pas le même coût : classer un vrai courriel en indésirable le fait disparaître de la boîte de réception, alors qu’un spam non détecté reste seulement gênant.
 
 - **A3-2.4.1** Connectez-vous sur votre environnement **Azure ML** et créez un nouveau pipeline à l'aide du concepteur et donnez-lui le nom **Détection de spam**. Créez d’abord le jeu de données de l’étape suivante si vous préférez le trouver directement dans l’onglet **Données** de la bibliothèque.
 
@@ -251,6 +290,14 @@ Comparez les deux scores sur les mêmes données de test. Les deux réglages fon
 
 ### 3.1. Affecter les observations de kmeans.csv à des groupes avec la graine 1
 
+**Jeu de données — kmeans.csv**
+
+- **Origine** : six points fictifs à deux coordonnées, sans ligne d’en-tête. Azure ML nomme les colonnes **Column1** et **Column2**.
+- **Les points** : (2, 4), (4, 4), (2, 2) et (4, 2) forment un carré à gauche. (10, 2) et (10, 4) forment un couple isolé à droite.
+- **Question posée** : l’algorithme retrouve-t-il seul ces groupes de points proches ?
+- **Type de problème** : regroupement, ou apprentissage non supervisé. Il n’y a pas de colonne cible : l’algorithme ne connaît aucune réponse et cherche seulement des points proches les uns des autres.
+- **Pourquoi un si petit jeu** : avec six points, vous pouvez vérifier le résultat à la main. Avec deux groupes, le découpage naturel sépare le carré du couple. Le point de départ choisi au hasard, fixé par la graine, peut conduire à un autre découpage : comparez le résultat obtenu au découpage attendu.
+
 Pour illustrer l'algorithme k-means dans l'environnement Azure ML, veuillez suivre les étapes ci-dessous :
 
 - **A3-3.1.1** Connectez-vous à votre environnement Azure ML.
@@ -299,6 +346,8 @@ Dans les résultats du module Convert to Dataset, le nombre de colonnes dont le 
 - **A3-3.1.14** Pour avoir une idée des distances entre les observations et un cluster, il suffit de sélectionner la colonne avec le nom DistanceToClusterCenter no.X associé à ce cluster et de visualiser les graphiques correspondants. Par exemple, pour visualiser les courbes associées aux distances entre les six observations de l'exemple et le premier cluster, il suffit de sélectionner la colonne DistancesToClusterCenter no.0 et l'histogramme de distribution des distances sera automatiquement affiché à droite de cette fenêtre.
 
 ### 3.2. Ajouter une régression par réseau de neurones au pipeline ozone
+
+Ce pipeline reprend `dataset_ozone` et la question de l’atelier 1 : prévoir le pic d’ozone **MaxO3**. Les deux modèles reçoivent les mêmes lignes d’entraînement et sont évalués sur les mêmes lignes de test. Seul l’algorithme change, ce qui rend la comparaison équitable.
 
 - **A3-3.2.1** Connectez-vous à votre environnement Azure ML.
 

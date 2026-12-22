@@ -8,6 +8,14 @@ Construisez un pipeline de régression et un service qui prévoit le maximum d�
 
 Les données locales sont dans le dossier `Atelier/AZL_Ateliers` du kit AZL.
 
+**Jeu de données de l’atelier**
+
+Une régression prédit une valeur numérique, par exemple une concentration. Le jeu est présenté en détail au moment de son import.
+
+| Jeu | Question posée | Type de problème | Utilisé en |
+| --- | --- | --- | --- |
+| `Ozone.csv` | Quel sera le pic d’ozone d’une journée, connaissant la météo du jour et le pic de la veille ? | Régression | Thématiques 1 à 3, puis ateliers 3 et 4 |
+
 Un abonnement de laboratoire autorisant la création du groupe de ressources, du calcul et du déploiement, le fichier `Ozone.csv` et Windows PowerShell avec son environnement de script intégré (Integrated Scripting Environment, ISE).
 
 Utilisez Azure Machine Learning (Azure ML), le service d’apprentissage automatique de Microsoft, avec le compte et les quotas du laboratoire. Les fichiers de données au format CSV (Comma-Separated Values) contiennent des champs séparés par des virgules. Les menus correspondent à l’environnement v1. Si un composant manque, examinez les exemples et les sorties décrites avant de poursuivre les étapes indépendantes.
@@ -96,14 +104,23 @@ L’espace de travail regroupera les données, les calculs et les expériences. 
 
 - **A1-1.2.2** Dans le menu de gauche du studio, cliquez sur **Données**.
 
-Nous allons utiliser le fichier source **Ozone.csv**, ses variables sont définies comme suit :
+**Jeu de données — Ozone.csv**
 
-- MaxO3 est la variable à prédire.
-- Les variables T9, T12 et T15 correspondent respectivement à des prélèvements de température à 9 h, 12 h et 15 h.
-- Les variables Ne9, Ne12 et Ne15 correspondent respectivement à des prélèvements de nébulosité à 9 h, 12 h et 15 h.
-- Les variables Vx9, Vx12 et Vx15 correspondent respectivement à des prélèvements de vent à 9 h, 12 h et 15 h.
-- **Vent** et **Pluie** sont des variables qualitatives. Décochez-les à l’import. Le composant de sélection de colonnes retire ensuite **Date**.
-- La variable Date qui correspond aux dates des prélèvements. Comme pour les deux variables Vent et Pluie, cette variable ne sera pas utilisée lors du calcul du modèle.
+- **Origine** : relevés quotidiens de météorologie et de pollution d’une station de mesure, du 1er juin au 30 septembre 2001. Ce jeu classique sert à enseigner la régression. Il compte 112 lignes et 14 colonnes.
+- **Une ligne** : une journée d’été.
+- **Question posée** : peut-on prévoir le pic d’ozone d’une journée à partir de la météo du jour et du pic de la veille ? L’ozone de basse altitude se forme sous l’effet du soleil et de la chaleur. Un pic élevé déclenche des alertes de qualité de l’air : le prévoir permet d’informer la population à l’avance.
+- **Cible** : **MaxO3**, concentration maximale d’ozone de la journée, en microgrammes par mètre cube. Elle varie de 42 à 166, avec une moyenne proche de 90.
+- **Type de problème** : régression, car la cible est une valeur numérique continue.
+- **Variables explicatives** :
+  - **T9**, **T12** et **T15** : température à 9 h, 12 h et 15 h, en degrés Celsius.
+  - **Ne9**, **Ne12** et **Ne15** : nébulosité à 9 h, 12 h et 15 h, c’est-à-dire la part du ciel couverte par les nuages, notée de 0 (ciel clair) à 8 (ciel couvert).
+  - **Vx9**, **Vx12** et **Vx15** : vent à 9 h, 12 h et 15 h, exprimé par sa composante sur l’axe est-ouest.
+  - **MaxO3v** : pic d’ozone de la veille. L’ozone persiste d’un jour à l’autre : cette variable est souvent l’une des plus explicatives.
+- **Variables écartées** :
+  - **Vent** (Nord, Sud, Est, Ouest) et **Pluie** (Sec, Pluie) sont qualitatives. La régression linéaire de l’atelier n’utilise que des nombres : décochez-les à l’import.
+  - **Date** identifie la journée sans apporter d’information généralisable à une autre année. Le composant de sélection de colonnes la retire ensuite.
+- **Ce que vous observerez** : la qualité de la prévision sur des journées non vues à l’entraînement, mesurée par **Evaluate Model** (erreur moyenne et coefficient de détermination), puis un service qui renvoie une prévision pour une nouvelle journée.
+- **Suite du parcours** : le même jeu sert à l’atelier 3 pour comparer d’autres algorithmes et à l’atelier 4 pour écrire le modèle en Python.
 
 Le fichier est encodé en UTF-8 (Unicode Transformation Format, codage sur 8 bits). Le menu utilise les interfaces de programmation (Application Programming Interfaces, API) de la version 1.
 
@@ -123,8 +140,6 @@ Le fichier est encodé en UTF-8 (Unicode Transformation Format, codage sur 8 bit
   - Schéma : **Décochez les variables Vent et Pluie**
 
 - **A1-1.2.4** Dans la liste des jeux de données, cliquez sur le nom **dataset_ozone**, puis sur l'onglet **Explorer** et vérifiez que le jeu de données est conforme aux attentes (Absence des colonnes **Vent** et **Pluie**). Si le jeu n’apparaît pas encore, cliquez sur **Actualiser**. Si **Vent** et **Pluie** sont présentes, recréez le jeu de données en les décochant à la page **Schéma**.
-
-Enfin, la variable **MaxO3v** correspond à la mesure maximum de la concentration d'ozone de la veille.
 
 ### 1.3. Créer et planifier l’instance de calcul vm1
 
