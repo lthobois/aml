@@ -16,11 +16,10 @@ Une classification prédit une catégorie, par exemple « fraude » ou « transa
 | --- | --- | --- | --- |
 | `creditcard.csv` | Une transaction par carte est-elle frauduleuse ? | Classification binaire très déséquilibrée | 1.1 |
 | `carddata.csv` | Un homme suivi pendant sept ans développe-t-il une maladie coronarienne ? | Classification binaire | 1.2 à 1.4 |
-| Photos du dossier `MultiClass - DogsCats` | Quelle étiquette attribuer à chaque photo : chat, chien ou incertain ? | Étiquetage manuel d’images | Thématique 2 |
-| **Animal Images Dataset** | Quel animal figure sur une photo ? | Classification d’images à plusieurs classes | 3.1 et 3.2 |
-| `dataset_ozone` (atelier 1) | Quel sera le pic d’ozone d’une journée ? | Régression | 3.3 |
+| **Animal Images Dataset** | Quel animal figure sur une photo ? | Classification d’images à plusieurs classes | 2.1 et 2.2 |
+| `dataset_ozone` (atelier 1) | Quel sera le pic d’ozone d’une journée ? | Régression | 2.3 |
 
-Les fichiers `creditcard.csv` et `carddata.csv`, le brouillon **Pipeline Ozone**, un accès temporaire en lecture aux images du laboratoire et le cluster d’inférence de l’atelier 3. Utilisez uniquement des données d’exercice. L’exemple médical sert à comparer des algorithmes.
+Les fichiers `creditcard.csv` et `carddata.csv`, le brouillon **Pipeline Ozone** et le cluster d’inférence de l’atelier 3. Utilisez uniquement des données d’exercice. L’exemple médical sert à comparer des algorithmes.
 
 Utilisez Azure Machine Learning (Azure ML), le service d’apprentissage automatique de Microsoft, avec le compte et les quotas du laboratoire. Les fichiers de données au format CSV (Comma-Separated Values) contiennent des champs séparés par des virgules. Les menus correspondent à l’environnement v1. Si un composant manque, examinez les exemples et les sorties décrites avant de poursuivre les étapes indépendantes.
 
@@ -33,7 +32,7 @@ En cas de blocage, indiquez la référence en gras. Le préfixe `A4` identifie c
 La rubrique « Se repérer dans les interfaces Azure » de l’[atelier 1](Atelier01_Interface.md) détaille le vocabulaire et les manipulations de base. Les repères essentiels pour cet atelier sont les suivants :
 
 - « Connectez-vous à votre environnement Azure ML » signifie : ouvrez `https://ml.azure.com` avec le compte du laboratoire et choisissez `azuml<id>ws`. Le nom de l’espace actif figure en haut à droite.
-- Le menu de gauche donne accès aux espaces **Données**, **Concepteur**, **Étiquetage des données**, **Points de terminaison** et **Calcul**. S’il n’affiche que des icônes, cliquez sur **☰** en haut à gauche.
+- Le menu de gauche donne accès aux espaces **Données**, **Concepteur**, **Points de terminaison** et **Calcul**. S’il n’affiche que des icônes, cliquez sur **☰** en haut à gauche.
 - « Chargez dans un Dataset » signifie : créez une ressource de données tabulaire depuis **Données → Ressources de données → + Créer**, comme à l’étape A1-1.2.3. Renseignez chaque page de l’assistant, cliquez sur **Suivant**, puis sur **Créer** à la dernière page.
 - Un nouveau pipeline se crée dans **Concepteur** : vérifiez que l’onglet des composants classiques prédéfinis est sélectionné et cliquez sur la vignette **+**. Renommez le brouillon avec le bouton **Modifier** (icône de crayon) à côté de son titre. Vos jeux de données figurent dans l’onglet **Données** de la bibliothèque.
 - « Recherchez et ajoutez » un module signifie : saisissez son nom dans le champ de recherche de l’onglet **Composant**, puis glissez-le dans la zone de travail. Les ports d’entrée sont en haut d’un composant et les ports de sortie en bas. Survolez un port pour lire son nom.
@@ -210,155 +209,11 @@ Nous allons donc tester l'utilisation du module **Tune Model Hyperparameters**.
 
 - **A4-1.4.7** Comparez les courbes à celles du pipeline initial sur le même lot de test. À rappel égal, une meilleure précision indique moins de fausses alertes parmi les prédictions positives.
 
-## 2. Étiqueter les photos de chiens et de chats
+## 2. Classer les images et intégrer Python
 
-### 2.1. Ouvrir les ressources de données du studio
+### 2.1. Distinguer les transformations d’entraînement et d’inférence
 
-**Données — photos du dossier MultiClass - DogsCats**
-
-- **Origine** : 200 photos de chiens et de chats, stockées dans un conteneur public d’exemples de Microsoft. Le laboratoire en fournit l’accès en lecture.
-- **Une donnée** : un fichier image, sans aucune étiquette.
-- **Question posée** : quelle étiquette donner à chaque photo : **Cat**, **Dog** ou **Uncertain** pour une image ambiguë ? Un modèle de classification apprend à partir d’exemples déjà étiquetés. Cette thématique produit ces étiquettes, appelées vérité de terrain.
-- **Type de problème** : étiquetage manuel, préalable à une classification d’images à plusieurs classes. Aucun modèle n’est entraîné dans cette thématique.
-- **Point d’attention** : la qualité des étiquettes conditionne celle du futur modèle. Une erreur d’étiquetage devient une erreur apprise : la revue des annotations sert à la corriger.
-- **Ce que vous obtiendrez** : un jeu d’images étiquetées, exporté comme jeu de données Azure Machine Learning et prêt pour un entraînement.
-
-- **A4-2.1.1** Connectez-vous à votre espace de travail **Azure Machine Learning Studio**.
-
-- **A4-2.1.2** Sélectionnez votre abonnement et l'espace de travail que vous avez créé. Sur la page d’accueil de `https://ml.azure.com`, cliquez sur `azuml<id>ws` dans la liste des espaces de travail. Si un autre espace est déjà ouvert, cliquez sur son nom en haut à droite pour changer.
-
-### 2.2. Connecter le magasin de données au conteneur d’images
-
-Utilisez une signature d’accès partagé (Shared Access Signature, SAS) de lecture valable pour le conteneur. En cas de refus, contrôlez son périmètre et son expiration. Sans accès, passez à **A4-3.1**. Le jeu étiqueté et son export sont attendus seulement si le laboratoire fournit le jeton.
-
-Les magasins de données Azure Machine Learning permettent de stocker les informations de connexion, comme votre identifiant d'abonnement et votre autorisation de jeton. Vous utilisez ici un magasin de données pour vous connecter au compte de stockage qui contient les images de ce tutoriel.
-
-- **A4-2.2.1** Dans le menu de gauche de votre espace de travail, sélectionnez **Données**.
-
-- **A4-2.2.2** Sélectionnez ensuite l'onglet **Magasins de données** puis cliquez sur le bouton **+ Créer**.
-
-- **A4-2.2.3** Remplissez le formulaire avec les paramètres suivants :
-  - Nom du magasin de données : **azuml\<id\>label**
-  - Type de magasin de données : **Stockage Blob Azure**
-  - Méthode de sélection du compte : **Entrer manuellement**.
-  - Adresse web (Uniform Resource Locator, URL) : **https://azureopendatastorage.blob.core.windows.net/openimagescontainer**
-  - Type d'authentification : **Jeton SAS**.
-  - Jeton SAS : **saisissez le jeton temporaire fourni pour le laboratoire**. Conservez-le hors des fichiers de travail et des captures.
-
-- **A4-2.2.4** Sélectionnez **Créer** pour créer le magasin de données. Il apparaît ensuite dans l’onglet **Magasins de données**. Cliquez sur son nom puis sur **Parcourir** pour vérifier que le dossier **MultiClass - DogsCats** est visible. Un message d’autorisation refusée indique un jeton expiré ou incomplet.
-
-### 2.3. Créer un projet de classification d’images
-
-- **A4-2.3.1** Dans le menu de gauche de votre espace de travail, sélectionnez **Étiquetage des données**. Si le menu n’affiche que des icônes, cliquez sur **☰** en haut à gauche pour lire les libellés.
-
-- **A4-2.3.2** Cliquez sur le bouton **+ Créer**.
-
-- **A4-2.3.3** Utilisez l'entrée suivante pour le formulaire **Détails du projet** :
-  - Nom du projet : **azuml\<id\>image**
-  - Type de média : **Image**
-  - Type de tâche d'étiquetage : **Classification d'images (plusieurs classes)**
-
-- **A4-2.3.4** Sélectionnez **Suivant** pour poursuivre la création du projet
-
-- **A4-2.3.5** Sélectionnez **Suivant** pour continuer. Vous n'utiliserez pas de fournisseurs externes pour cet atelier.
-
-### 2.4. Associer le dossier DogsCats et régler l’actualisation
-
-- **A4-2.4.1** Dans le formulaire **Sélectionner ou créer un jeu de données**, sélectionnez + **Créer**.
-
-- **A4-2.4.2** Utilisez les éléments suivants pour le formulaire **Créer une ressource de données**:
-  - Nom : **images-for-process**
-  - Type : **Dossier (uri_folder)**
-  - Source : **À partir du stockage Azure**
-  - Sélectionner un magasin de données : **azuml\<id\>label**
-  - Chemin de stockage : **MultiClass - DogsCats/**
-
-- **A4-2.4.3** Dans le formulaire **Sélectionner ou créer un jeu de données**, sélectionnez **images-for-process** et cliquez sur **Suivant**.
-
-Si vous envisagez d'ajouter de nouvelles images à votre jeu de données, l'actualisation incrémentielle recherche ces nouvelles images et les ajoute à votre projet. Lorsque vous activez cette fonctionnalité, le projet recherche régulièrement de nouvelles images. Comme vous n'allez pas ajouter de nouvelles images au magasin de données pour cet atelier, laissez cette fonctionnalité désactivée.
-
-- **A4-2.4.4** Sélectionnez **Suivant** pour continuer.
-
-### 2.5. Définir les classes Cat, Dog et Uncertain et ajouter les consignes
-
-- **A4-2.5.1** Dans le formulaire **Classes d'étiquettes**, ajoutez les étiquettes suivantes :
-  - Cat
-  - Dog
-  - Uncertain
-
-- **A4-2.5.2** Sélectionnez **Suivant** quand vous avez ajouté toutes les étiquettes.
-
-Dans le formulaire Instructions d'étiquetage, vous pouvez indiquer un lien vers un site web qui fournit des instructions détaillées pour vos étiqueteurs. Nous allons laisser cette valeur vide pour cet atelier.
-
-- **A4-2.5.3** Saisissez **Atelier d’étiquetage - Chats & Chiens** comme description de la tâche.
-
-- **A4-2.5.4** Sélectionnez **Suivant**.
-
-- **A4-2.5.5** Dans la section **Contrôle qualité**, sélectionnez **Suivant**.
-
-- **A4-2.5.6** Dans la section **Étiquetage assisté par ML**, décochez la case. L'étiquetage assisté par ML requiert plus de données que ce que vous allez utiliser dans cet atelier.
-
-- **A4-2.5.7** Sélectionnez **Créer un projet**.
-
-Cette page ne s'actualise pas toujours automatiquement. Après une pause, actualisez manuellement la page jusqu'à ce que l'état du projet indique **Créé**.
-
-### 2.6. Étiqueter et soumettre les images par page
-
-Vous avez maintenant configuré vos ressources Azure et un projet d'étiquetage de données. Il est temps d'ajouter des étiquettes à vos données.
-
-- **A4-2.6.1** Dans **Machine Learning Studio**, sélectionnez **Étiquetage des données** sur le côté gauche pour rechercher votre projet.
-
-- **A4-2.6.2** Sélectionnez le lien **azuml\<id\>image** pour le projet puis cliquez sur le bouton **Données d'étiquette**. L’outil d’étiquetage affiche une page d’images, les classes à droite et le bouton **Envoyer** en bas.
-
-- **A4-2.6.3** Dans la barre de menu, sélectionnez le nombre d'images que vous souhaitez étiqueter en une seule fois. Vous devez étiqueter toutes ces images avant de pouvoir continuer. Changez de disposition uniquement quand vous avez une nouvelle page de données non étiquetées. Tout changement de disposition a pour effet d'effacer le travail de balisage en cours de la page.
-
-- **A4-2.6.4** Sélectionnez une ou plusieurs images, puis une balise à appliquer à la sélection. La balise s'affiche sous l'image. Continuez de sélectionner et de baliser toutes les images de la page. Pour sélectionner toutes les images affichées simultanément, choisissez Tout sélectionner. Pour appliquer une balise, sélectionnez au moins une image.
-
-Conseil : Vous pouvez sélectionner les neuf premières étiquettes à l'aide des touches numériques du clavier.
-
-- **A4-2.6.5** Une fois que toutes les images de la page sont balisées, sélectionnez **Envoyer** pour envoyer ces étiquettes.
-
-Une fois que vous avez envoyé les étiquettes relatives aux données disponibles, Azure actualise la page en affichant un nouvel ensemble d'images provenant de la file d'attente de travail.
-
-- **A4-2.6.6** Répétez l'opération pour deux ou trois pages maximum (Les données ne seront pas utilisées ultérieurement).
-
-### 2.7. Examiner les annotations et rejeter les erreurs
-
-- **A4-2.7.1** Dans **Machine Learning Studio**, sélectionnez Étiquetage des données sur le côté gauche pour rechercher votre projet.
-
-- **A4-2.7.2** Sélectionnez le lien du nom du projet.
-
-Le tableau de bord affiche la progression de votre projet.
-
-- **A4-2.7.3** En haut de la page, sélectionnez **Données**.
-
-- **A4-2.7.4** Sur le côté gauche, sélectionnez **Examiner les étiquettes** pour afficher vos images balisées.
-
-- **A4-2.7.5** Lorsque vous n'êtes pas d'accord avec une étiquette, sélectionnez l'image, puis Rejeter en bas de la page. Les balises sont supprimées et l'image est replacée dans la file d'attente des images sans étiquette.
-
-### 2.8. Exporter les annotations en jeu de données Azure Machine Learning
-
-Les formats proposés comprennent les valeurs séparées par des virgules (Comma-Separated Values, CSV) et le format d’annotations Common Objects in Context (COCO).
-
-Vous pouvez exporter les données d'étiquette à tout moment. Il arrive souvent que les utilisateurs exportent plusieurs fois et entraînent des modèles différents, au lieu d'attendre que toutes les images soient étiquetées.
-
-Vous pouvez exporter les étiquettes d'image au format CSV, COCO ou en tant que jeu de données Azure Machine Learning. Le format du jeu de données permet de l'utiliser facilement pour l'entraînement dans Azure Machine Learning.
-
-- **A4-2.8.1** Dans **Machine Learning Studio**, sélectionnez Étiquetage des données sur le côté gauche pour rechercher votre projet.
-
-- **A4-2.8.2** Sélectionnez le lien du nom du projet.
-
-- **A4-2.8.3** Sélectionnez **Exporter** et choisissez **Azure ML dataset**.
-
-L'état de l'exportation s'affiche juste en dessous du bouton **Exporter**.
-
-- **A4-2.8.4** Une fois que les étiquettes sont correctement exportées, sélectionnez **Données** sur le côté gauche pour afficher les résultats.
-
-## 3. Classer les images et intégrer Python
-
-### 3.1. Distinguer les transformations d’entraînement et d’inférence
-
-- **A4-3.1.1** Connectez-vous à Azure Machine Learning Studio.
+- **A4-2.1.1** Connectez-vous à Azure Machine Learning Studio.
 
 **Jeu de données — Animal Images Dataset**
 
@@ -370,47 +225,45 @@ L'état de l'exportation s'affiche juste en dessous du bouton **Exporter**.
 - **Point d’attention** : les images sont transformées avant d’entrer dans le modèle. Les transformations diffèrent entre l’entraînement et l’inférence, d’où les deux modes d’**Apply Image Transformation**.
 - **Ce que vous observerez** : la matrice de confusion montre, pour chaque classe réelle, la classe prédite. Elle révèle les animaux que le modèle confond. Les classes du jeu figurent sur ses axes.
 
-Ce pipeline utilise **Animal Images Dataset**. Vous pouvez l’exécuter même si l’accès au dossier DogsCats ou l’export des annotations manque.
-
-- **A4-3.1.2** Créez un nouveau pipeline nommé **Image classification** et ajoutez **Animal Images Dataset** depuis **Composant → Sample data** : dans l’onglet **Composant**, développez la catégorie **Sample data** ou saisissez `Animal` dans le champ de recherche. Construisez le graphe ci-dessous. Conservez les réglages par défaut de DenseNet, des deux fractionnements et de l’entraînement.
+- **A4-2.1.2** Créez un nouveau pipeline nommé **Image classification** et ajoutez **Animal Images Dataset** depuis **Composant → Sample data** : dans l’onglet **Composant**, développez la catégorie **Sample data** ou saisissez `Animal` dans le champ de recherche. Construisez le graphe ci-dessous. Conservez les réglages par défaut de DenseNet, des deux fractionnements et de l’entraînement.
 
 ![Entraînement et évaluation du classifieur d’images](Images/Atelier04/classification.png)
 
-- **A4-3.1.3** Sur le premier **Apply Image Transformation**, réglez **Mode** sur **For training**. Raccordez-le au port d’images d’entraînement de **Train PyTorch Model**.
+- **A4-2.1.3** Sur le premier **Apply Image Transformation**, réglez **Mode** sur **For training**. Raccordez-le au port d’images d’entraînement de **Train PyTorch Model**.
 
-- **A4-3.1.4** Réglez **For inference** sur les deux autres transformations. Reliez la branche de validation au port de validation de **Train PyTorch Model** et la branche de test à l’entrée **Dataset** de **Score Image Model**.
+- **A4-2.1.4** Réglez **For inference** sur les deux autres transformations. Reliez la branche de validation au port de validation de **Train PyTorch Model** et la branche de test à l’entrée **Dataset** de **Score Image Model**.
 
-- **A4-3.1.5** Soumettez l’exécution sur `azuml<id>clu1` avec **Configurer & soumettre → Vérifier + envoyer → Envoyer**.
+- **A4-2.1.5** Soumettez l’exécution sur `azuml<id>clu1` avec **Configurer & soumettre → Vérifier + envoyer → Envoyer**.
 
-- **A4-3.1.6** Comparez les données de sortie des étapes directement dans le concepteur. Ouvrez le travail terminé, double-cliquez sur chaque étape et utilisez **Sorties + journaux**.
+- **A4-2.1.6** Comparez les données de sortie des étapes directement dans le concepteur. Ouvrez le travail terminé, double-cliquez sur chaque étape et utilisez **Sorties + journaux**.
 
-- **A4-3.1.7** Dans les informations de sorties du module **Evaluate Model**, affichez le fichier **left_port_confusion_matrix\_\<...\>.png** dans la partie **Autres sorties** de l'onglet **Sorties + Journaux**.
+- **A4-2.1.7** Dans les informations de sorties du module **Evaluate Model**, affichez le fichier **left_port_confusion_matrix\_\<...\>.png** dans la partie **Autres sorties** de l'onglet **Sorties + Journaux**.
 
 ![Matrice de confusion obtenue après classification des images](Images/Atelier04/confusion.png)
 
-### 3.2. Publier le service de classification et le tester avec une image
+### 2.2. Publier le service de classification et le tester avec une image
 
-- **A4-3.2.1** Depuis le travail **Image classification** terminé, choisissez **Afficher plus de commandes → Créer un pipeline d’inférence → Pipeline d’inférence en temps réel**. Nommez le brouillon **Image classification - WebService**.
+- **A4-2.2.1** Depuis le travail **Image classification** terminé, choisissez **Afficher plus de commandes → Créer un pipeline d’inférence → Pipeline d’inférence en temps réel**. Nommez le brouillon **Image classification - WebService**.
 
-- **A4-3.2.2** Supprimez **Evaluate Model**. Conservez la transformation préenregistrée, la liaison de **Web Service Input** au port image d’**Apply Image Transformation** et celle de **Score Image Model** à **Web Service Output**.
+- **A4-2.2.2** Supprimez **Evaluate Model**. Conservez la transformation préenregistrée, la liaison de **Web Service Input** au port image d’**Apply Image Transformation** et celle de **Score Image Model** à **Web Service Output**.
 
-- **A4-3.2.3** Validez puis soumettez le brouillon sur `azuml<id>clu1`. Ouvrez la tâche terminée et vérifiez la sortie **Scored dataset**.
+- **A4-2.2.3** Validez puis soumettez le brouillon sur `azuml<id>clu1`. Ouvrez la tâche terminée et vérifiez la sortie **Scored dataset**.
 
-- **A4-3.2.4** Depuis la tâche terminée, choisissez **Afficher plus de commandes → Déployer**. **Afficher plus de commandes** correspond au bouton **...** de la barre d’actions, en haut de la page du travail. Nommez le service **azuml\<id\>endpoint3** et sélectionnez **AksCompute → azuml\<id\>aks2**. Ouvrez **Détails du déploiement** depuis la notification si nécessaire. Attendez l’état **Healthy** et actualisez la fiche si Studio signale un dépassement de délai.
+- **A4-2.2.4** Depuis la tâche terminée, choisissez **Afficher plus de commandes → Déployer**. **Afficher plus de commandes** correspond au bouton **...** de la barre d’actions, en haut de la page du travail. Nommez le service **azuml\<id\>endpoint3** et sélectionnez **AksCompute → azuml\<id\>aks2**. Ouvrez **Détails du déploiement** depuis la notification si nécessaire. Attendez l’état **Healthy** et actualisez la fiche si Studio signale un dépassement de délai.
 
-- **A4-3.2.5** Si le laboratoire fournit une adresse HTTPS (Hypertext Transfer Protocol Secure), relevez dans le schéma du service le nom de l’entrée, les champs où placer l’image et le nom de la sortie. L’onglet **Test** du Studio ne permet pas de lancer l’appel v1. Utilisez la méthode PowerShell d’[A1-3.4](Atelier01_Interface.md#34-tester-la-prédiction-depuis-windows-powershell) et adaptez le corps de la requête au schéma du service. Si le schéma demande du Base64, encodez localement une photo d’exercice autorisée avec la commande ci-dessous. Si seule une adresse HTTP est disponible, contrôlez **Scored dataset** dans Designer et reportez l’appel authentifié.
+- **A4-2.2.5** Si le laboratoire fournit une adresse HTTPS (Hypertext Transfer Protocol Secure), relevez dans le schéma du service le nom de l’entrée, les champs où placer l’image et le nom de la sortie. L’onglet **Test** du Studio ne permet pas de lancer l’appel v1. Utilisez la méthode PowerShell d’[A1-3.4](Atelier01_Interface.md#34-tester-la-prédiction-depuis-windows-powershell) et adaptez le corps de la requête au schéma du service. Si le schéma demande du Base64, encodez localement une photo d’exercice autorisée avec la commande ci-dessous. Si seule une adresse HTTP est disponible, contrôlez **Scored dataset** dans Designer et reportez l’appel authentifié.
 
 ```powershell
 $imageBase64 = [Convert]::ToBase64String([IO.File]::ReadAllBytes((Resolve-Path -LiteralPath 'chat.jpg').Path))
 ```
 
-### 3.3. Cloner le pipeline ozone et examiner les composants Python
+### 2.3. Cloner le pipeline ozone et examiner les composants Python
 
 Ce pipeline reprend `dataset_ozone` et la question de l’atelier 1 : prévoir **MaxO3**, le pic d’ozone d’une journée d’été, à partir de la météo du jour et du pic de la veille. Les données, le fractionnement et la question ne changent pas. Seule la façon d’écrire le modèle change : il est codé en Python avec scikit-learn, bibliothèque Python d’apprentissage automatique, au lieu d’un composant prédéfini. La prédiction obtenue reste donc comparable à celle de l’atelier 1.
 
-- **A4-3.3.1** Clonez le brouillon **Pipeline Ozone** de l’atelier 1 sous le nom **azuml\<id\>pipeline-ozone-python**. Ouvrez-le par **Concepteur → Brouillons de pipeline**, utilisez **Cloner**, puis renommez la copie avec le bouton **Modifier** avant de la modifier.
+- **A4-2.3.1** Clonez le brouillon **Pipeline Ozone** de l’atelier 1 sous le nom **azuml\<id\>pipeline-ozone-python**. Ouvrez-le par **Concepteur → Brouillons de pipeline**, utilisez **Cloner**, puis renommez la copie avec le bouton **Modifier** avant de la modifier.
 
-- **A4-3.3.2** Remplacez **Linear Regression** par **Create Python Model** et collez le script ci-dessous. Reliez le modèle à **Train Model**, avec **MaxO3** comme cible, puis conservez le lot de test sur **Score Model**. Remplacez **Evaluate Model** par **Execute Python Script** et reliez **Score Model** à son entrée **Dataset1**. Pour remplacer un module, sélectionnez-le, appuyez sur **Suppr**, ajoutez le nouveau module puis refaites les liaisons. Le script se colle dans la zone de code du panneau des paramètres de **Create Python Model**.
+- **A4-2.3.2** Remplacez **Linear Regression** par **Create Python Model** et collez le script ci-dessous. Reliez le modèle à **Train Model**, avec **MaxO3** comme cible, puis conservez le lot de test sur **Score Model**. Remplacez **Evaluate Model** par **Execute Python Script** et reliez **Score Model** à son entrée **Dataset1**. Pour remplacer un module, sélectionnez-le, appuyez sur **Suppr**, ajoutez le nouveau module puis refaites les liaisons. Le script se colle dans la zone de code du panneau des paramètres de **Create Python Model**.
 
 ![Insertion des deux composants Python dans le pipeline ozone](Images/Atelier04/python-ozone.png)
 
@@ -432,11 +285,11 @@ class AzureMLModel:
         return pd.DataFrame({"Scored Labels": values}, index=df.index)
 ```
 
-- **A4-3.3.3** Gardez le script par défaut dans **Execute Python Script** pour transmettre le tableau. Comparez les interfaces `train` et `predict` de **Create Python Model** avec `azureml_main`, qui reçoit et renvoie des tableaux dans **Execute Python Script**.
+- **A4-2.3.3** Gardez le script par défaut dans **Execute Python Script** pour transmettre le tableau. Comparez les interfaces `train` et `predict` de **Create Python Model** avec `azureml_main`, qui reçoit et renvoie des tableaux dans **Execute Python Script**.
 
-- **A4-3.3.4** Exécutez le pipeline.
+- **A4-2.3.4** Exécutez le pipeline.
 
-- **A4-3.3.5** Dans **Sorties + journaux**, repérez le modèle produit par **Create Python Model** et vérifiez **Scored Labels** dans la sortie d’**Execute Python Script**.
+- **A4-2.3.5** Dans **Sorties + journaux**, repérez le modèle produit par **Create Python Model** et vérifiez **Scored Labels** dans la sortie d’**Execute Python Script**.
 
 Pour aller plus loin, vous pouvez suivre l'exemple suivant :
 
@@ -444,7 +297,7 @@ Pour aller plus loin, vous pouvez suivre l'exemple suivant :
 
 ## Vérification finale
 
-Retrouvez les deux courbes de comparaison, la matrice de confusion et la sortie Python. Si le jeton de lecture était disponible, vérifiez aussi les étiquettes exportées. Si les classes semblent inversées, vérifiez la colonne cible et le branchement des ports. Pour approfondir, examinez les erreurs qui persistent après optimisation.
+Retrouvez les deux courbes de comparaison, la matrice de confusion et la sortie Python. Si les classes semblent inversées, vérifiez la colonne cible et le branchement des ports. Pour approfondir, examinez les erreurs qui persistent après optimisation.
 
 **Fin de séance**
 
